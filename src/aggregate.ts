@@ -41,6 +41,7 @@ interface AggregateBase<State extends AggregateState> {
     condition: unknown,
     callback: (p: this) => R
   ): Aggregate<CombineStates<this | R>>;
+  withEach<I>(items: I[], callback: (p: this, item: I) => this): this;
   toArray: (...errors: AssertNoErrorState<State>) => AggregatePipeline<State>;
   execute: (
     fnOrClient: ExecuteFunction<State> | { aggregate: ExecuteFunction<State> },
@@ -86,6 +87,16 @@ function constructAggregate<State extends AggregateState>(
         return this.with((p) =>
           condition ? callback(p as Aggregate<State>) : p
         );
+      },
+      withEach<I>(
+        items: I[],
+        callback: (p: Aggregate<State>, item: I) => Aggregate<State>
+      ) {
+        let ret = this as Aggregate<State>;
+        for (const item of items) {
+          ret = callback(ret, item);
+        }
+        return ret;
       },
       toArray() {
         return stages as AggregatePipeline<State>;

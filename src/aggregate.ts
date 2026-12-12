@@ -34,6 +34,13 @@ interface StreamFunction<State extends AggregateState> {
 
 interface AggregateBase<State extends AggregateState> {
   with<R>(callback: (p: this) => R): Aggregate<CombineStates<R>>;
+  /**
+   * Shorthand for `.with(p => condition ? p.<chain> : p)`
+   */
+  if<R>(
+    condition: unknown,
+    callback: (p: this) => R
+  ): Aggregate<CombineStates<this | R>>;
   toArray: (...errors: AssertNoErrorState<State>) => AggregatePipeline<State>;
   execute: (
     fnOrClient: ExecuteFunction<State> | { aggregate: ExecuteFunction<State> },
@@ -74,6 +81,11 @@ function constructAggregate<State extends AggregateState>(
         return callback(this as Aggregate<State>) as Aggregate<
           CombineStates<R>
         >;
+      },
+      if<R>(condition: unknown, callback: (p: Aggregate<State>) => R) {
+        return this.with((p) =>
+          condition ? callback(p as Aggregate<State>) : p
+        );
       },
       toArray() {
         return stages as AggregatePipeline<State>;

@@ -5,7 +5,7 @@ import { Simplify } from '../types/simplify';
 
 export interface $match<State extends AggregateState> {
   $match: <const S extends Specification<State>>(
-    specification: S & RejectUnknownKeys<State, S>
+    specification: S & NoInfer<RejectUnknownKeys<State, S>>
   ) => Aggregate<Simplify<Output<State, S>>>;
 }
 

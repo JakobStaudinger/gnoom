@@ -19,7 +19,9 @@
     "dev": "tsdown --watch",
     "test": "(tsc -p tsconfig.spec.json --noEmit &); jest && wait",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "bench": "node bench/run.mjs",
+    "bench:check": "tsc -p bench/tsconfig.json"
   },
   "repository": {
     "type": "git",

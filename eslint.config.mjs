@@ -12,7 +12,7 @@ const compat = new FlatCompat({
 
 export default defineConfig([
   {
-    ignores: ['**/dist']
+    ignores: ['**/dist', 'bench/.generated', 'bench/.traces', 'bench/results']
   },
   js.configs.recommended,
   ...compat.config({
@@ -35,6 +35,17 @@ export default defineConfig([
           caughtErrorsIgnorePattern: '^_'
         }
       ]
+    }
+  },
+  {
+    // benchmark runner scripts are plain Node.js ES modules
+    files: ['bench/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        console: 'readonly',
+        process: 'readonly',
+        performance: 'readonly'
+      }
     }
   }
 ]);

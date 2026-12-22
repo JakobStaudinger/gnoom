@@ -1,3 +1,5 @@
 node_modules/
 dist/
 *.tgz
+bench/.generated/
+bench/.traces/

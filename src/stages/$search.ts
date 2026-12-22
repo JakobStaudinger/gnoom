@@ -21,7 +21,7 @@ type Output<
 > = AddStage<
   State,
   {
-    systemVariables: State['systemVariables'] & {
+    variables: State['variables'] & {
       SEARCH_META: SearchMeta<State, S>;
     };
   }

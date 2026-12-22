@@ -51,6 +51,19 @@ describe('$addFields', () => {
       expectTypeOf<NewField>().toBeString();
     });
 
+    it('should resolve $$ROOT and $$CURRENT to the document type of the previous stage', () => {
+      const _result = aggregate<InputDocument>()
+        .$addFields({ added: '$n' })
+        .$addFields({
+          fromRoot: '$$ROOT.added',
+          fromCurrent: '$$CURRENT.added'
+        });
+      type Result = ExtractDocumentType<typeof _result>;
+
+      expectTypeOf<Result['fromRoot']>().toBeNumber();
+      expectTypeOf<Result['fromCurrent']>().toBeNumber();
+    });
+
     it("should result in an error when operator arguments don't match", () => {
       const _result = aggregate<InputDocument>().$addFields({
         random: { $add: ['my-string', { $rand: {} }] }

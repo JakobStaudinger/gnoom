@@ -3,7 +3,6 @@ import { AllStages } from './stages';
 import {
   AggregateState,
   InitialState,
-  SystemVariables,
   WithType
 } from './types/aggregate-state';
 import { AssertNoErrorState } from './types/error';
@@ -11,6 +10,7 @@ import { Merge } from './types/merge';
 import { PipelineCallback } from './types/pipeline';
 import { Simplify } from './types/simplify';
 import { WithoutFunctions } from './types/without-functions';
+import { AnyObject } from './types/object';
 
 declare const OUTPUT_TYPE: unique symbol;
 
@@ -64,7 +64,7 @@ interface AggregateBase<State extends AggregateState> {
   removeFromType<const K extends keyof State['T']>(
     keys?: K
   ): Aggregate<WithType<State, Omit<State['T'], K>>>;
-  modifyType<Fn extends (obj: State['T']) => object>(
+  modifyType<Fn extends (obj: State['T']) => AnyObject>(
     callback?: Fn
   ): Aggregate<WithType<State, ReturnType<Fn>>>;
   inspectError: (...errors: AssertNoErrorState<State>) => this;
@@ -137,7 +137,7 @@ function constructAggregate<State extends AggregateState>(
       custom(stage: unknown): Aggregate<State> {
         return constructAggregate([...stages, stage]);
       },
-      addToType<A extends object>(this: Aggregate<WithType<State, A>>) {
+      addToType<A extends AnyObject>(this: Aggregate<WithType<State, A>>) {
         return this;
       },
       removeFromType<K extends PropertyKey>(
@@ -145,7 +145,7 @@ function constructAggregate<State extends AggregateState>(
       ) {
         return this;
       },
-      modifyType<Fn extends (obj: State['T']) => object>(
+      modifyType<Fn extends (obj: State['T']) => AnyObject>(
         this: Aggregate<WithType<State, ReturnType<Fn>>>
       ) {
         return this;
@@ -215,10 +215,10 @@ type CombineStates<R> = [StateOf<R>] extends [never]
   ? never
   : {
       T: Simplify<CombineTypes<StateOf<R>['T']>>;
+      variables: CombineTypes<StateOf<R>['variables']>;
       hasStage: CombineHasStage<StateOf<R>>;
       finalStage: CombineFinalStages<StateOf<R>>;
       allowedStages: CombineAllowedStages<StateOf<R>>;
-      systemVariables: SystemVariables<Simplify<CombineTypes<StateOf<R>['T']>>>;
     };
 
 type StateOf<T> = T extends Aggregate<infer State> ? State : never;

@@ -1,23 +1,19 @@
-import { Timestamp } from 'mongodb';
 import { Aggregate } from '../aggregate';
-import { AnyObject, EmptyObject } from './object';
 import { GnoomError } from './error';
 import { Simplify } from './simplify';
 
-export interface AggregateState {
-  T: object;
-  systemVariables: SystemVariables<object>;
-  hasStage: boolean;
-  allowedStages: string;
-  finalStage: string;
-}
-
-export interface SystemVariables<T> {
-  NOW: Date;
-  CLUSTER_TIME: Timestamp;
-  ROOT: T;
-  CURRENT: T;
-  REMOVE: undefined;
+export interface AggregateState<
+  T extends object = object,
+  Vars extends object = object,
+  HasStage extends boolean = boolean,
+  AllowedStages extends string = string,
+  FinalStage extends string = string
+> {
+  T: T;
+  variables: Vars;
+  hasStage: HasStage;
+  allowedStages: AllowedStages;
+  finalStage: FinalStage;
 }
 
 export type UnlessFinalized<
@@ -58,30 +54,16 @@ export type WithType<State extends AggregateState, T extends object> = Omit<
   'T'
 > & { T: T };
 
-export interface InitialState<T> {
-  T: T;
-  hasStage: false;
-  allowedStages: string;
-  finalStage: never;
-  systemVariables: SystemVariables<this['T']>;
-}
-type AssertExtendsAggregateState<State extends AggregateState> = State;
-type _InitialStateGuard = AssertExtendsAggregateState<InitialState<object>>;
-
-export interface NestedPipelineState<
+export type InitialState<T extends object> = AggregateState<
   T,
-  AllowedStages extends AggregateState['allowedStages'],
-  Variables extends AnyObject
-> {
-  T: T;
-  hasStage: false;
-  allowedStages: AllowedStages;
-  finalStage: never;
-  systemVariables: Variables extends EmptyObject
-    ? SystemVariables<this['T']>
-    : SystemVariables<this['T']> & Variables;
-}
-
-type _NestedPipelineStateGuard = AssertExtendsAggregateState<
-  NestedPipelineState<object, string, EmptyObject>
+  object,
+  false,
+  string,
+  never
 >;
+
+export type NestedPipelineState<
+  T extends object,
+  AllowedStages extends AggregateState['allowedStages'],
+  Variables extends object
+> = AggregateState<T, Variables, false, AllowedStages, never>;

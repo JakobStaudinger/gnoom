@@ -19,11 +19,8 @@ declare const PRUNE: unique symbol;
 declare const KEEP: unique symbol;
 /* eslint-enable @typescript-eslint/no-unused-vars */
 
-type RedactState<State extends AggregateState> = Omit<
-  State,
-  'systemVariables'
-> & {
-  systemVariables: State['systemVariables'] & {
+type RedactState<State extends AggregateState> = Omit<State, 'variables'> & {
+  variables: State['variables'] & {
     DESCEND: typeof DESCEND;
     PRUNE: typeof PRUNE;
     KEEP: typeof KEEP;

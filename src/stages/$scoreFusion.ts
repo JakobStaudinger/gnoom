@@ -46,8 +46,8 @@ type Specification<
 type CombinationExpressionState<
   State extends AggregateState,
   PipelineNames extends string
-> = Omit<State, 'systemVariables'> & {
-  systemVariables: State['systemVariables'] & {
+> = Omit<State, 'variables'> & {
+  variables: State['variables'] & {
     [K in PipelineNames]: number;
   };
 };

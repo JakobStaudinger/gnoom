@@ -6,7 +6,6 @@ import {
 import { AddStage, AggregateState } from '../types/aggregate-state';
 import { GnoomError } from '../types/error';
 import { PipelineCallback } from '../types/pipeline';
-import { Simplify } from '../types/simplify';
 
 export interface $scoreFusion<State extends AggregateState> {
   $scoreFusion: <
@@ -18,7 +17,7 @@ export interface $scoreFusion<State extends AggregateState> {
         pipelines: Record<PipelineNames, PipelineCallback<State['T']>>;
       };
     }
-  ) => Aggregate<Simplify<Output<State, PipelineNames, S>>>;
+  ) => Aggregate<Output<State, PipelineNames, S>>;
 }
 
 type Specification<

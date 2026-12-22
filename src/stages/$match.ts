@@ -1,12 +1,11 @@
 import { Aggregate } from '../aggregate';
 import { EvaluateQueryPredicate, QueryPredicate } from '../query-predicates';
-import { AddStage, AggregateState } from '../types/aggregate-state';
-import { Simplify } from '../types/simplify';
+import { AggregateState, WithNewType } from '../types/aggregate-state';
 
 export interface $match<State extends AggregateState> {
   $match: <const S extends Specification<State>>(
-    specification: S & RejectUnknownKeys<State, S>
-  ) => Aggregate<Simplify<Output<State, S>>>;
+    specification: S & NoInfer<RejectUnknownKeys<State, S>>
+  ) => Aggregate<Output<State, S>>;
 }
 
 type Specification<State extends AggregateState> = QueryPredicate<State> & {
@@ -21,4 +20,4 @@ type RejectUnknownKeys<State extends AggregateState, S> = {
 type Output<
   State extends AggregateState,
   S extends Specification<State>
-> = AddStage<State, { T: EvaluateQueryPredicate<State, S> }>;
+> = WithNewType<State, EvaluateQueryPredicate<State, S>>;

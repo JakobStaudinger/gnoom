@@ -12,4 +12,4 @@ export type Merge<T1, T2> = {
     : K extends keyof T2
       ? T2[K]
       : never;
-};
+} & {};

@@ -2,7 +2,6 @@ import { Aggregate } from '../aggregate';
 import { AggregateExpression } from '../expressions';
 import { AddStage, AggregateState } from '../types/aggregate-state';
 import { PipelineCallback } from '../types/pipeline';
-import { Simplify } from '../types/simplify';
 
 export interface $rankFusion<State extends AggregateState> {
   $rankFusion: <
@@ -14,7 +13,7 @@ export interface $rankFusion<State extends AggregateState> {
         pipelines: Record<PipelineNames, PipelineCallback<State['T']>>;
       };
     }
-  ) => Aggregate<Simplify<Output<State>>>;
+  ) => Aggregate<Output<State>>;
 }
 
 type Specification<

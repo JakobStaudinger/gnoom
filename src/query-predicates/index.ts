@@ -1,3 +1,4 @@
+import { Simplify } from '../types/simplify';
 import { ObjectId } from 'mongodb';
 import { AggregateExpression } from '../expressions';
 import { AggregateState } from '../types/aggregate-state';
@@ -51,21 +52,35 @@ type Value<T> = T | (T extends (infer E)[] ? QueryOperator<E> : never);
 export type EvaluateQueryPredicate<
   State extends AggregateState,
   P extends QueryPredicate<State>
-> = NarrowProperties<State['T'], P> & NarrowOr<State, P> & NarrowAnd<State, P>;
+> = P extends { $or: unknown } | { $and: unknown }
+  ? Simplify<
+      NarrowProperties<State['T'], P> & NarrowOr<State, P> & NarrowAnd<State, P>
+    >
+  : [RequiredKeys<State['T'], P>] extends [never]
+    ? NarrowFields<State['T'], P>
+    : Simplify<NarrowProperties<State['T'], P>>;
 
-type NarrowProperties<T, P> = {
-  [K in keyof T as K extends keyof P
-    ? undefined extends Narrow<T[K], P[K]>
-      ? K
-      : never
-    : K]: K extends keyof P ? Narrow<T[K], P[K]> : T[K];
-} & {
-  [K in keyof T as K extends keyof P
+// A single homomorphic mapped type: each $match adds only one level of
+// nesting to the document type, which keeps long pipelines below TypeScript's
+// instantiation depth limit.
+// `& {}` makes editors show the expanded object instead of `NarrowFields<...>`.
+type NarrowFields<T, P> = {
+  [K in keyof T]: K extends keyof P ? Narrow<T[K], P[K]> : T[K];
+} & {};
+
+type NarrowProperties<T, P> = NarrowFields<T, P> & {
+  [K in RequiredKeys<T, P>]-?: Narrow<T[K], P[K & keyof P]>;
+};
+
+// Optional keys of T that the predicate narrows to exclude undefined.
+// Iterates only the (few) keys in the predicate, not every key of T.
+type RequiredKeys<T, P> = {
+  [K in keyof P & keyof T]: undefined extends T[K]
     ? undefined extends Narrow<T[K], P[K]>
       ? never
       : K
-    : never]-?: K extends keyof P ? Narrow<T[K], P[K]> : T[K];
-};
+    : never;
+}[keyof P & keyof T];
 
 type Narrow<T, S> = unknown extends NarrowHelper<T, S> ? T : NarrowHelper<T, S>;
 

@@ -8,14 +8,13 @@ import {
 import { DeepKeyof, DeepType } from '../types/deep';
 import { GeoPoint } from '../types/geojson';
 import { Merge } from '../types/merge';
-import { Simplify } from '../types/simplify';
 
 export interface $geoNear<State extends AggregateState> {
   $geoNear: MustBeFirstStage<
     State,
     <const S extends Specification<State>>(
       specification: S
-    ) => Aggregate<Simplify<Output<State, S>>>
+    ) => Aggregate<Output<State, S>>
   >;
 }
 

@@ -1,12 +1,11 @@
 import { Aggregate } from '../aggregate';
 import { AggregateExpression } from '../expressions';
 import { AddStage, AggregateState } from '../types/aggregate-state';
-import { Simplify } from '../types/simplify';
 
 export interface $score<State extends AggregateState> {
   $score: <const S extends Specification<State>>(
     specification: S
-  ) => Aggregate<Simplify<Output<State>>>;
+  ) => Aggregate<Output<State>>;
 }
 
 type Specification<State extends AggregateState> = {

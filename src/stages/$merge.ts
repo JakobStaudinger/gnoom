@@ -7,7 +7,6 @@ import { AddStage, AggregateState } from '../types/aggregate-state';
 import { DeepKeyof } from '../types/deep';
 import { EmptyObject } from '../types/object';
 import { PipelineCallback } from '../types/pipeline';
-import { Simplify } from '../types/simplify';
 import { WithoutFunctions } from '../types/without-functions';
 
 export interface $merge<State extends AggregateState> {
@@ -19,7 +18,7 @@ export interface $merge<State extends AggregateState> {
     specification: S & {
       let?: Variables;
     }
-  ) => Aggregate<Simplify<Output<State>>>;
+  ) => Aggregate<Output<State>>;
 }
 
 type Specification<

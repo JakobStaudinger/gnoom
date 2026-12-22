@@ -8,12 +8,11 @@ import {
   EvaluateAggregateExpression
 } from '../expressions';
 import { AddStage, AggregateState } from '../types/aggregate-state';
-import { Simplify } from '../types/simplify';
 
 export interface $bucketAuto<State extends AggregateState> {
   $bucketAuto: <const S extends Specification<State>>(
     specification: S
-  ) => Aggregate<Simplify<Output<State, S>>>;
+  ) => Aggregate<Output<State, S>>;
 }
 
 interface Specification<State extends AggregateState> {

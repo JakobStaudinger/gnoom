@@ -43,15 +43,47 @@ export type MustBeFirstStage<
 export type AddStage<
   State extends AggregateState,
   Changes extends Partial<AggregateState>
-> = {
-  [K in keyof State | keyof Changes]: K extends 'hasStage'
-    ? true
-    : K extends keyof Changes
-      ? Simplify<Changes[K]>
-      : K extends keyof State
-        ? State[K]
-        : never;
-};
+> = PipelineState<
+  Changes extends { T: infer T extends object } ? Simplify<T> : State['T'],
+  Changes extends { systemVariables: infer V extends SystemVariables<object> }
+    ? V
+    : State['systemVariables'],
+  Changes extends { allowedStages: infer A extends string }
+    ? A
+    : State['allowedStages'],
+  Changes extends { finalStage: infer F extends string }
+    ? F
+    : State['finalStage']
+>;
+
+// Like AddStage<State, { T: T }>, but without wrapping T in Simplify. Use it
+// when T is already a single flat (mapped) object type: every extra wrapper
+// adds one level of instantiation depth per stage, and TypeScript gives up
+// (TS2589) at 100 levels.
+export type WithNewType<
+  State extends AggregateState,
+  T extends object
+> = PipelineState<
+  T,
+  State['systemVariables'],
+  State['allowedStages'],
+  State['finalStage']
+>;
+
+// An interface reference: its type arguments are resolved eagerly, so no
+// chain of lazily evaluated mapped types builds up across stages.
+export interface PipelineState<
+  T extends object,
+  V extends SystemVariables<object>,
+  A extends string,
+  F extends string
+> {
+  T: T;
+  systemVariables: V;
+  hasStage: true;
+  allowedStages: A;
+  finalStage: F;
+}
 
 export type WithType<State extends AggregateState, T extends object> = Omit<
   State,

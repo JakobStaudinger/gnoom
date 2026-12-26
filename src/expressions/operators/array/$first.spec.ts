@@ -17,4 +17,11 @@ describe('$first', () => {
     const result = evaluate<InitialState<Input>>()({ $first: '$tuple' });
     expectTypeOf(result).toEqualTypeOf<string>();
   });
+
+  it('should work with constants', () => {
+    const result = evaluate<InitialState<Input>>()({
+      $first: { $literal: [1, 2, 3] }
+    });
+    expectTypeOf(result).toEqualTypeOf<1>();
+  });
 });

@@ -153,11 +153,15 @@ describe('AggregateBuilder', () => {
 
     let database: DatabaseInstance;
 
-    beforeEach(async () => {
+    beforeAll(async () => {
       database = await DatabaseInstance.new();
     });
 
-    afterEach(async () => {
+    beforeEach(async () => {
+      await database.drop();
+    });
+
+    afterAll(async () => {
       await database.close();
     });
 

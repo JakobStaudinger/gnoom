@@ -1,10 +1,15 @@
 import { FunctionSignature } from '../../../types/evaluate';
+import { Simplify } from '../../../types/simplify';
 
 export interface $literal {
   $literal: Signature;
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [value: unknown];
-  return: this['arguments'][0];
+  rawInput: unknown;
+  return: Simplify<Writable<this['rawInput']>>;
 }
+
+type Writable<T> = {
+  -readonly [K in keyof T]: T[K];
+};

@@ -3,7 +3,8 @@ import { GnoomError } from './error';
 import { MongoParametersToTypeScriptSyntax } from './map-syntax';
 
 export interface FunctionSignature {
-  arguments: unknown[];
+  arguments: readonly unknown[];
+  rawInput: unknown;
   return: unknown;
 }
 
@@ -29,27 +30,20 @@ type EvaluateFunctionLikeExpressionHelper<
   Map,
   ExpressionType extends string
 > = K extends keyof Map
-  ? Map[K] extends infer Acc
-    ? MongoParametersToTypeScriptSyntax<State, E[K]> extends infer Args
-      ? Args extends unknown[]
-        ? Acc extends FunctionSignature
-          ? Args extends Acc['arguments']
-            ? (Acc & { arguments: Args })['return']
-            : GnoomError<{
-                message: `Invalid arguments passed to ${ExpressionType} "${K}"`;
-                name: K;
-                signature: (...args: Acc['arguments']) => Acc['return'];
-                arguments: Args;
-              }>
+  ? Map[K] extends infer Sig
+    ? Sig extends FunctionSignature
+      ? MongoParametersToTypeScriptSyntax<State, E[K]> extends infer Args
+        ? Args extends Sig['arguments']
+          ? (Sig & { arguments: Args; rawInput: E[K] })['return']
           : GnoomError<{
-              message: `Error in declaration of ${ExpressionType} "${K}". This is a bug in the libary, please report this issue.`;
+              message: `Invalid arguments passed to ${ExpressionType} "${K}"`;
+              name: K;
+              signature: (...args: Sig['arguments']) => Sig['return'];
+              arguments: Args;
             }>
-        : GnoomError<{
-            message: `Invalid arguments passed to ${ExpressionType} "${K}"`;
-            name: K;
-            signature: Acc;
-            arguments: E[K];
-          }>
-      : never
+        : never
+      : GnoomError<{
+          message: `Error in declaration of ${ExpressionType} "${K}". This is a bug in the libary, please report this issue.`;
+        }>
     : never
   : GnoomError<{ message: `Unknown ${ExpressionType} "${K}"`; name: K }>;

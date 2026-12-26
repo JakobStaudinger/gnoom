@@ -20,6 +20,10 @@ export class DatabaseInstance {
     return new this(server, client);
   }
 
+  public async drop() {
+    await this.db.dropDatabase();
+  }
+
   public async close() {
     await this.client.close();
     await this.server.stop();

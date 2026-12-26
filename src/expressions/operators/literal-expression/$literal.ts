@@ -11,5 +11,5 @@ interface Signature extends FunctionSignature {
 }
 
 type Writable<T> = {
-  -readonly [K in keyof T]: T[K];
+  -readonly [K in keyof T]: Writable<T[K]>;
 };

@@ -1,3 +1,4 @@
+import { StripConst } from '../expressions/const';
 import { AggregateState } from './aggregate-state';
 import { GnoomError } from './error';
 import { MongoParametersToTypeScriptSyntax } from './map-syntax';
@@ -34,7 +35,7 @@ type EvaluateFunctionLikeExpressionHelper<
     ? Sig extends FunctionSignature
       ? MongoParametersToTypeScriptSyntax<State, E[K]> extends infer Args
         ? Args extends Sig['arguments']
-          ? (Sig & { arguments: Args; rawInput: E[K] })['return']
+          ? StripConst<(Sig & { arguments: Args; rawInput: E[K] })['return']>
           : GnoomError<{
               message: `Invalid arguments passed to ${ExpressionType} "${K}"`;
               name: K;

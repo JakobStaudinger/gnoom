@@ -22,6 +22,7 @@ interface DefaultSystemVariables<T extends object> {
   CURRENT: T;
   NOW: Date;
   CLUSTER_TIME: Timestamp;
+  REMOVE: undefined;
 }
 
 type SystemVariables<T extends object, Vars extends object> = Omit<

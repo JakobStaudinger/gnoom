@@ -24,4 +24,9 @@ describe('$first', () => {
     });
     expectTypeOf(result).toEqualTypeOf<1>();
   });
+
+  it('should not leak Const from array elements', () => {
+    const result = evaluate()({ $first: [['a', 'b']] });
+    expectTypeOf(result).toEqualTypeOf<'a'>();
+  });
 });

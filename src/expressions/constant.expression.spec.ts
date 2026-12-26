@@ -64,4 +64,9 @@ describe('Constant expressions', () => {
 
     expectTypeOf(expression).toEqualTypeOf<{ greeting: string }>();
   });
+
+  it('should not leak Const from operators nested in constants', () => {
+    const result = evaluate()({ k: { $cond: [true, { x: 1 }, { x: 2 }] } });
+    expectTypeOf(result).toEqualTypeOf<{ k: { x: 1 } | { x: 2 } }>();
+  });
 });

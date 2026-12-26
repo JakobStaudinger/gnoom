@@ -17,7 +17,7 @@
   "scripts": {
     "build": "tsdown",
     "dev": "tsdown --watch",
-    "test": "(tsc -p tsconfig.spec.json --noEmit &); jest && wait",
+    "test": "tsc -p tsconfig.spec.json --noEmit & jest; jest_status=$?; wait $! && exit $jest_status",
     "lint": "eslint .",
     "format": "prettier --write .",
     "bench": "node bench/run.mjs",

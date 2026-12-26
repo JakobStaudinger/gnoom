@@ -32,7 +32,10 @@ export type EvaluateAggregateExpression<
     : HasReservedKey<Expression> extends true
       ? EvaluateOperator<State, Expression>
       : IncludeStatic extends true
-        ? Const<EvaluateConstant<State, Expression, IncludeStatic>>
+        ? // null & { ... } collapses to never, so nullish values can't be marked
+          Expression extends null | undefined
+          ? Expression
+          : Const<EvaluateConstant<State, Expression, IncludeStatic>>
         : EvaluateConstant<State, Expression, IncludeStatic>;
 
 type HasReservedKey<T> = keyof T & `$${string}` extends never ? false : true;

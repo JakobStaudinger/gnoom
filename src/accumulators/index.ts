@@ -30,10 +30,10 @@ export type AccumulatorExpression<State extends AggregateState> = Partial<
 
 export type EvaluateAccumulatorExpression<
   State extends AggregateState,
-  E
+  Expression
 > = EvaluateFunctionLikeExpression<
   State,
-  E,
+  Expression,
   Accumulators<State>,
   'accumulator'
 >;

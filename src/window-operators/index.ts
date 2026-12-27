@@ -48,10 +48,10 @@ type DocumentBoundary = 'current' | 'unbounded' | number;
 
 export type EvaluateWindowOperatorExpression<
   State extends AggregateState,
-  E
+  Expression
 > = EvaluateFunctionLikeExpression<
   State,
-  E,
+  Expression,
   WindowOperators<State>,
   'window operator'
 >;

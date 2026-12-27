@@ -11,31 +11,36 @@ export interface FunctionSignature {
 
 export type EvaluateFunctionLikeExpression<
   State extends AggregateState,
-  E,
+  Expression,
   Map,
   Name extends string
 > = {
-  [K in keyof E & string]: EvaluateFunctionLikeExpressionHelper<
+  [K in keyof Expression & string]: EvaluateFunctionLikeExpressionHelper<
     State,
-    E,
+    Expression,
     K,
     Map,
     Name
   >;
-}[keyof E & string];
+}[keyof Expression & string];
 
 type EvaluateFunctionLikeExpressionHelper<
   State extends AggregateState,
-  E,
-  K extends keyof E & string,
+  Expression,
+  K extends keyof Expression & string,
   Map,
   ExpressionType extends string
 > = K extends keyof Map
   ? Map[K] extends infer Sig
     ? Sig extends FunctionSignature
-      ? MongoParametersToTypeScriptSyntax<State, E[K]> extends infer Args
+      ? MongoParametersToTypeScriptSyntax<
+          State,
+          Expression[K]
+        > extends infer Args
         ? Args extends Sig['arguments']
-          ? StripConst<(Sig & { arguments: Args; rawInput: E[K] })['return']>
+          ? StripConst<
+              (Sig & { arguments: Args; rawInput: Expression[K] })['return']
+            >
           : GnoomError<{
               message: `Invalid arguments passed to ${ExpressionType} "${K}"`;
               name: K;

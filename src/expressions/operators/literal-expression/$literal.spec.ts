@@ -43,4 +43,9 @@ describe('$literal', () => {
       };
     }>();
   });
+
+  it('should work with empty arrays', () => {
+    const result = evaluate()({ $literal: [] });
+    expectTypeOf(result).toEqualTypeOf<[]>();
+  });
 });

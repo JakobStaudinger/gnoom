@@ -1,4 +1,5 @@
 import { FunctionSignature } from '../../../types/evaluate';
+import { Nullable } from '../../../types/nullable';
 import { Primitive } from '../../../types/primitive';
 
 export interface $eq {
@@ -6,6 +7,6 @@ export interface $eq {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [a: Primitive, b: Primitive];
+  arguments: [a: Nullable<Primitive>, b: Nullable<Primitive>];
   return: boolean;
 }

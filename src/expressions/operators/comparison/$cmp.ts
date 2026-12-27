@@ -1,4 +1,5 @@
 import { FunctionSignature } from '../../../types/evaluate';
+import { Nullable } from '../../../types/nullable';
 import { Primitive } from '../../../types/primitive';
 
 export interface $cmp {
@@ -6,6 +7,6 @@ export interface $cmp {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [a: Primitive, b: Primitive];
+  arguments: [a: Nullable<Primitive>, b: Nullable<Primitive>];
   return: -1 | 0 | 1;
 }

@@ -10,6 +10,7 @@ import { GeospatialOperators } from './geospatial';
 import { LogicalOperators } from './logical';
 import { MiscellaneousOperators } from './miscellaneous';
 import { Primitive } from '../types/primitive';
+import { Nullable } from '../types/nullable';
 
 export type QueryPredicate<State extends AggregateState> = {
   [K in DeepKeyof<State['T']>]?: QueryOperator<DeepType<State['T'], K>>;
@@ -20,17 +21,18 @@ export type QueryPredicate<State extends AggregateState> = {
   $nor?: QueryPredicate<State>[];
 };
 
-export type NestedQueryPredicate<T> = T extends Primitive | null | undefined
-  ? Exclude<QueryOperator<T>, Value<T>>
-  : T extends object
-    ? {
-        [K in DeepKeyof<T>]?: QueryOperator<DeepType<T, K>>;
-      } & {
-        $and?: NestedQueryPredicate<T>[];
-        $or?: NestedQueryPredicate<T>[];
-        $nor?: NestedQueryPredicate<T>[];
-      }
-    : never;
+export type NestedQueryPredicate<T> =
+  T extends Nullable<Primitive>
+    ? Exclude<QueryOperator<T>, Value<T>>
+    : T extends object
+      ? {
+          [K in DeepKeyof<T>]?: QueryOperator<DeepType<T, K>>;
+        } & {
+          $and?: NestedQueryPredicate<T>[];
+          $or?: NestedQueryPredicate<T>[];
+          $nor?: NestedQueryPredicate<T>[];
+        }
+      : never;
 
 export type QueryOperator<T> =
   | Value<WidenNull<T>>
@@ -96,9 +98,9 @@ type NarrowNot<T, S> = S extends { $not: infer Predicate }
   : unknown;
 
 type WidenNull<T> = null extends T
-  ? T | null | undefined
+  ? Nullable<T>
   : undefined extends T
-    ? T | null | undefined
+    ? Nullable<T>
     : T;
 
 type TypeMap = {

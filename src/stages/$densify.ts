@@ -4,6 +4,7 @@ import { AddStage, AggregateState } from '../types/aggregate-state';
 import { DeepKeyof, DeepPartial, DeepType, FromDeepEntry } from '../types/deep';
 import { GnoomError } from '../types/error';
 import { Merge } from '../types/merge';
+import { Nullable } from '../types/nullable';
 import { Simplify } from '../types/simplify';
 import { UnionToIntersection } from '../types/union-to-intersection';
 
@@ -42,7 +43,7 @@ type Output<
 > = AddStage<
   State,
   {
-    T: DeepType<State['T'], F> extends Date | number | undefined | null
+    T: DeepType<State['T'], F> extends Nullable<Date | number>
       ? Merge<
           DeepPartial<State['T']>,
           UnionToIntersection<

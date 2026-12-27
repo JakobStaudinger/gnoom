@@ -1,3 +1,4 @@
+import { Nullable } from './nullable';
 import { AnyObject } from './object';
 import { Primitive } from './primitive';
 
@@ -20,7 +21,7 @@ type DeepKeyofHelper<T, K extends string> = T extends
   | null
   | undefined
   ? K
-  : T extends (infer E)[] | null | undefined
+  : T extends Nullable<(infer E)[]>
     ? E extends object
       ?
           | K
@@ -28,28 +29,29 @@ type DeepKeyofHelper<T, K extends string> = T extends
           | `${K}.${DeepKeyof<E>}`
           | `${K}.${number}.${DeepKeyof<E>}`
       : K | `${K}.${number}`
-    : T extends object | null | undefined
+    : T extends Nullable<object>
       ? K | `${K}.${DeepKeyof<NonNullable<T>>}`
       : K;
 
-export type DeepType<T, K> = T extends (infer E)[] | null | undefined
-  ? DeepType<E, K> extends never
-    ? never
-    : DeepType<E, K>[] | Extract<T, null | undefined>
-  : K extends keyof NonNullable<T>
-    ? NonNullable<T>[K] | Extract<T, null | undefined>
-    : K extends `${infer Head extends keyof NonNullable<T> & string}.${infer Tail}`
-      ? NonNullable<T>[Head] extends object | null | undefined
-        ? Tail extends DeepKeyof<NonNullable<NonNullable<T>[Head]>>
-          ?
-              | DeepType<
-                  NonNullable<T>[Head] | Extract<T, null | undefined>,
-                  Tail
-                >
-              | Extract<NonNullable<T>[Head], null | undefined>
+export type DeepType<T, K> =
+  T extends Nullable<(infer E)[]>
+    ? DeepType<E, K> extends never
+      ? never
+      : DeepType<E, K>[] | Extract<T, null | undefined>
+    : K extends keyof NonNullable<T>
+      ? NonNullable<T>[K] | Extract<T, null | undefined>
+      : K extends `${infer Head extends keyof NonNullable<T> & string}.${infer Tail}`
+        ? NonNullable<T>[Head] extends Nullable<object>
+          ? Tail extends DeepKeyof<NonNullable<NonNullable<T>[Head]>>
+            ?
+                | DeepType<
+                    NonNullable<T>[Head] | Extract<T, null | undefined>,
+                    Tail
+                  >
+                | Extract<NonNullable<T>[Head], null | undefined>
+            : never
           : never
-        : never
-      : never;
+        : never;
 
 export type DeepPartial<T> = T extends Primitive | unknown[]
   ? T

@@ -1,3 +1,5 @@
+import { ArrayIndexKeys } from './array';
+
 export type Nullable<T> = T | null | undefined;
 
 export type WidenNull<T> = null extends T
@@ -40,9 +42,9 @@ type PropagateNullFromTuple<T, Args extends readonly unknown[]> =
 // Mapping over `keyof Args` directly would map both tuples separately and
 // intersect the results, so look up the elements by their index keys instead.
 type IsAlwaysNullish<Args extends readonly unknown[]> = {
-  [K in IndexKeys<Args>]: [NonNullable<Args[K]>] extends [never] ? true : false;
-}[IndexKeys<Args>];
-
-type IndexKeys<Args extends readonly unknown[]> = keyof Args & `${number}`;
+  [K in ArrayIndexKeys<Args>]: [NonNullable<Args[K]>] extends [never]
+    ? true
+    : false;
+}[ArrayIndexKeys<Args>];
 
 type IsNullable<T> = null extends T ? true : undefined extends T ? true : false;

@@ -36,4 +36,19 @@ describe('$trunc', () => {
     });
     expectTypeOf(result).toEqualTypeOf<null>();
   });
+
+  it('should not require the second argument', () => {
+    const result = evaluate<InitialState<Input>>()({ $trunc: ['$number'] });
+    expectTypeOf(result).toEqualTypeOf<number>();
+  });
+
+  it('should include null for nullable input without a second argument', () => {
+    const result = evaluate<InitialState<Input>>()({ $trunc: ['$nullable'] });
+    expectTypeOf(result).toEqualTypeOf<number | null>();
+  });
+
+  it('should accept a single argument without an array', () => {
+    const result = evaluate<InitialState<Input>>()({ $trunc: '$nullable' });
+    expectTypeOf(result).toEqualTypeOf<number | null>();
+  });
 });

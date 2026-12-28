@@ -6,6 +6,6 @@ export interface $tsIncrement {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [timestamp: Timestamp];
+  parameters: [timestamp: Timestamp];
   return: number;
 }

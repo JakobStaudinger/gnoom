@@ -13,7 +13,7 @@ export interface $convert {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       input: unknown;
       to:
@@ -27,12 +27,12 @@ interface Signature extends FunctionSignature {
   ];
   return:
     | IdentifierToType<
-        this['arguments'][0]['to'] extends
+        this['parameters'][0]['to'] extends
           | { type: infer T extends ConvertibleTypeIdentifier }
           | (infer T extends ConvertibleTypeIdentifier)
           ? T
           : never
       >
-    | this['arguments'][0]['onError']
-    | this['arguments'][0]['onNull'];
+    | this['parameters'][0]['onError']
+    | this['parameters'][0]['onNull'];
 }

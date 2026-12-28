@@ -6,7 +6,7 @@ export interface $filter {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       input: unknown[];
       as?: Const<string>;
@@ -14,5 +14,5 @@ interface Signature extends FunctionSignature {
       limit?: number;
     }>
   ];
-  return: this['arguments'][0]['input'][number][];
+  return: this['parameters'][0]['input'][number][];
 }

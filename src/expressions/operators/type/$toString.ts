@@ -5,6 +5,6 @@ export interface $toString {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [value: unknown];
+  parameters: [value: unknown];
   return: string;
 }

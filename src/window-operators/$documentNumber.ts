@@ -5,6 +5,6 @@ export interface $documentNumber {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [];
+  parameters: [];
   return: number;
 }

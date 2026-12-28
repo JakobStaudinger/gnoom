@@ -6,12 +6,12 @@ export interface $zip {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       inputs: unknown[][];
       useLongestLength?: boolean;
       defaults?: unknown[];
     }>
   ];
-  return: this['arguments'][0]['inputs'][number][number][];
+  return: this['parameters'][0]['inputs'][number][number][];
 }

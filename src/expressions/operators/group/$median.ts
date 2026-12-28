@@ -8,11 +8,11 @@ export interface $median {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       input: Primitive[];
       method: Const<'approximate'>;
     }>
   ];
-  return: Widen<this['arguments'][0]['input'][number]>;
+  return: Widen<this['parameters'][0]['input'][number]>;
 }

@@ -5,6 +5,6 @@ export interface $bsonSize {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [value: unknown];
+  parameters: [value: unknown];
   return: number;
 }

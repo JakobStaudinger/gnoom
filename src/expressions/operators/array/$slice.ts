@@ -5,8 +5,8 @@ export interface $slice {
 }
 
 interface Signature extends FunctionSignature {
-  arguments:
+  parameters:
     | [array: unknown[], n: number]
     | [array: unknown[], position: number, n: number];
-  return: this['arguments'][0][number][];
+  return: this['parameters'][0][number][];
 }

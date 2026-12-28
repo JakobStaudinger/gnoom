@@ -6,7 +6,7 @@ export interface $dateToString {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       date: Date | null;
       format?: string;
@@ -16,7 +16,7 @@ interface Signature extends FunctionSignature {
   ];
   return:
     | string
-    | ('onNull' extends keyof this['arguments'][0]
-        ? this['arguments'][0]['onNull']
+    | ('onNull' extends keyof this['parameters'][0]
+        ? this['parameters'][0]['onNull']
         : null);
 }

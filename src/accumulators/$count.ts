@@ -5,6 +5,6 @@ export interface $count {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [];
+  parameters: [];
   return: number;
 }

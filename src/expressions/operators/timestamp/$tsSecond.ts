@@ -6,6 +6,6 @@ export interface $tsSecond {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [timestamp: Timestamp];
+  parameters: [timestamp: Timestamp];
   return: number;
 }

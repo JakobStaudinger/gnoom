@@ -5,6 +5,6 @@ export interface $trunc {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [x: number | null, digits: number];
-  return: this['arguments'][0];
+  parameters: [x: number | null, digits: number];
+  return: this['parameters'][0];
 }

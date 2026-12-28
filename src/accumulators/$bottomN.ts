@@ -8,12 +8,12 @@ export interface $bottomN<State extends AggregateState> {
 }
 
 interface Signature<State extends AggregateState> extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       n: number;
       sortBy: Const<SortSpecification<State>>;
       output: unknown;
     }>
   ];
-  return: this['arguments'][0]['output'];
+  return: this['parameters'][0]['output'];
 }

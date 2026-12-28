@@ -5,6 +5,6 @@ export interface $not {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [expression: boolean];
+  parameters: [expression: boolean];
   return: boolean;
 }

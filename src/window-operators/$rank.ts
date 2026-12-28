@@ -5,6 +5,6 @@ export interface $rank {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [];
+  parameters: [];
   return: number;
 }

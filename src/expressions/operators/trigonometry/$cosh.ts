@@ -5,6 +5,6 @@ export interface $cosh {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [x: number];
+  parameters: [x: number];
   return: number;
 }

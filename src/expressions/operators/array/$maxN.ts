@@ -7,6 +7,6 @@ export interface $maxN {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [input: Const<{ input: Primitive[]; n: number }>];
-  return: this['arguments'][0]['input'][number][];
+  parameters: [input: Const<{ input: Primitive[]; n: number }>];
+  return: this['parameters'][0]['input'][number][];
 }

@@ -5,6 +5,6 @@ export interface $reverseArray {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [array: unknown[]];
-  return: this['arguments'][0][number][];
+  parameters: [array: unknown[]];
+  return: this['parameters'][0][number][];
 }

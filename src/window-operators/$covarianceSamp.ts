@@ -5,6 +5,6 @@ export interface $covarianceSamp {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [x: number, y: number];
+  parameters: [x: number, y: number];
   return: number;
 }

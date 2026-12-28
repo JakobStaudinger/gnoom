@@ -6,7 +6,7 @@ export interface $unsetField {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       field: string;
       input: object;

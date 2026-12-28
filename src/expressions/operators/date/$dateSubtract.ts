@@ -7,7 +7,7 @@ export interface $dateSubtract {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       startDate: Date;
       unit: TimeUnit;

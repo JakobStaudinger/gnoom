@@ -4,7 +4,7 @@ import { GnoomError } from './error';
 import { MongoParametersToTypeScriptSyntax } from './map-syntax';
 
 export interface FunctionSignature {
-  arguments: unknown;
+  parameters: unknown;
   rawInput: unknown;
   return: unknown;
 }
@@ -37,15 +37,15 @@ type EvaluateFunctionLikeExpressionHelper<
           State,
           Expression[K]
         > extends infer Args
-        ? Args extends Sig['arguments']
+        ? Args extends Sig['parameters']
           ? StripConst<
-              (Sig & { arguments: Args; rawInput: Expression[K] })['return']
+              (Sig & { parameters: Args; rawInput: Expression[K] })['return']
             >
           : GnoomError<{
               message: `Invalid arguments passed to ${ExpressionType} "${K}"`;
               name: K;
               signature: (
-                ...args: CoerceArray<Sig['arguments']>
+                ...args: CoerceArray<Sig['parameters']>
               ) => Sig['return'];
               arguments: Args;
             }>

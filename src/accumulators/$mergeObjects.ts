@@ -6,6 +6,6 @@ export interface $mergeObjects {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [obj: AnyObject];
-  return: this['arguments'][0];
+  parameters: [obj: AnyObject];
+  return: this['parameters'][0];
 }

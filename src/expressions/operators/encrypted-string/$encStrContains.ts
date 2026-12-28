@@ -6,7 +6,7 @@ export interface $encStrContains {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       input: unknown;
       substring: string;

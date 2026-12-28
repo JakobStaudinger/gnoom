@@ -6,8 +6,8 @@ export interface $ifNull {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [value: unknown, ...fallbacks: unknown[], fallback: unknown];
-  return: ReturnType<this['arguments']>;
+  parameters: [value: unknown, ...fallbacks: unknown[], fallback: unknown];
+  return: ReturnType<this['parameters']>;
 }
 
 type ReturnType<Args extends unknown[]> =

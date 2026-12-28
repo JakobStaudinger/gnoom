@@ -7,7 +7,7 @@ export interface $dateToParts {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       date: Date;
       timezone?: string;

@@ -7,6 +7,6 @@ export interface $cmp {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [a: Nullable<Primitive>, b: Nullable<Primitive>];
+  parameters: [a: Nullable<Primitive>, b: Nullable<Primitive>];
   return: -1 | 0 | 1;
 }

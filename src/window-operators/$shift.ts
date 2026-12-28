@@ -6,12 +6,12 @@ export interface $shift {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       output: unknown;
       by: Const<number>;
       default?: unknown;
     }>
   ];
-  return: this['arguments'][0]['output'] | this['arguments'][0]['default'];
+  return: this['parameters'][0]['output'] | this['parameters'][0]['default'];
 }

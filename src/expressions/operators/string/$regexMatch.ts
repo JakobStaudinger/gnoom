@@ -8,7 +8,7 @@ export interface $regexMatch {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       input: string;
       regex: string | RegExp;

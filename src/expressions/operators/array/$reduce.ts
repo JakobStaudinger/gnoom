@@ -7,8 +7,8 @@ export interface $reduce {
 
 interface Signature extends FunctionSignature {
   // TODO: implement correctly with aliases etc.
-  arguments: [
+  parameters: [
     input: Const<{ input: unknown[]; initialValue: unknown; in: unknown }>
   ];
-  return: this['arguments'][0]['in'];
+  return: this['parameters'][0]['in'];
 }

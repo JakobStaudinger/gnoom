@@ -5,6 +5,6 @@ export interface $asin {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [x: number];
+  parameters: [x: number];
   return: number;
 }

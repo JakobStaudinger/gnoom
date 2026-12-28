@@ -6,6 +6,6 @@ export interface $getField {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [input: Const<{ field: string; input?: object }>];
+  parameters: [input: Const<{ field: string; input?: object }>];
   return: unknown;
 }

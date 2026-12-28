@@ -6,7 +6,7 @@ export interface $encStrEndsWith {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       input: unknown;
       suffix: string;

@@ -5,6 +5,6 @@ export interface $divide {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [dividend: number, divisor: number];
-  return: this['arguments'][0];
+  parameters: [dividend: number, divisor: number];
+  return: this['parameters'][0];
 }

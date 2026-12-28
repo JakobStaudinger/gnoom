@@ -5,9 +5,9 @@ export interface $subtract {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [x: number | Date, y: number] | [x: Date, y: Date];
-  return: this['arguments'][0] extends Date
-    ? this['arguments'][1] extends Date
+  parameters: [x: number | Date, y: number] | [x: Date, y: Date];
+  return: this['parameters'][0] extends Date
+    ? this['parameters'][1] extends Date
       ? number
       : Date
     : number;

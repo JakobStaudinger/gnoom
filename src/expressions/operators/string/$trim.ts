@@ -6,6 +6,6 @@ export interface $trim {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [input: Const<{ input: string; chars?: string }>];
+  parameters: [input: Const<{ input: string; chars?: string }>];
   return: string;
 }

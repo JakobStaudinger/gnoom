@@ -5,6 +5,6 @@ export interface $concatArrays {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [array1: unknown[], array2: unknown[], ...arrays: unknown[][]];
-  return: this['arguments'][number][number][];
+  parameters: [array1: unknown[], array2: unknown[], ...arrays: unknown[][]];
+  return: this['parameters'][number][number][];
 }

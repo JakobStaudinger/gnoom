@@ -8,6 +8,6 @@ export interface $minN {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [input: Const<{ input: Primitive; n: number }>];
-  return: Widen<this['arguments'][0]['input']>[];
+  parameters: [input: Const<{ input: Primitive; n: number }>];
+  return: Widen<this['parameters'][0]['input']>[];
 }

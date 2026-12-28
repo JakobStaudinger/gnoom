@@ -6,7 +6,7 @@ export interface $encStrNormalizedEq {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       input: unknown;
       string: string;

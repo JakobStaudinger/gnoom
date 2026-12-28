@@ -5,6 +5,6 @@ export interface $in {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [needle: unknown, haystack: unknown[]];
+  parameters: [needle: unknown, haystack: unknown[]];
   return: boolean;
 }

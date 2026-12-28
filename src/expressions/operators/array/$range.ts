@@ -5,6 +5,6 @@ export interface $range {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [start: number, end: number, step?: number];
+  parameters: [start: number, end: number, step?: number];
   return: number[];
 }

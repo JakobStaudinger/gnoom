@@ -8,12 +8,12 @@ export interface $percentile {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       input: Primitive[];
       p: number[];
       method: Const<'approximate'>;
     }>
   ];
-  return: Widen<this['arguments'][0]['input'][number]>[];
+  return: Widen<this['parameters'][0]['input'][number]>[];
 }

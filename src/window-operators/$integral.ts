@@ -7,6 +7,6 @@ export interface $integral {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [input: Const<{ input: number; unit?: Const<WindowTimeUnit> }>];
-  return: this['arguments'][0]['input'];
+  parameters: [input: Const<{ input: number; unit?: Const<WindowTimeUnit> }>];
+  return: this['parameters'][0]['input'];
 }

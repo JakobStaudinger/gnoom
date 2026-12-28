@@ -7,7 +7,7 @@ export interface $dateDiff {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       startDate: Date;
       endDate: Date;

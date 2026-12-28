@@ -7,10 +7,10 @@ export interface $stdDevSamp {
 }
 
 interface Signature extends FunctionSignature {
-  arguments:
+  parameters:
     | [values: Primitive[]]
     | [x: Primitive, y: Primitive, ...values: Primitive[]];
-  return: this['arguments'][0] extends (infer T)[]
+  return: this['parameters'][0] extends (infer T)[]
     ? Widen<T>
-    : Widen<this['arguments'][number]>;
+    : Widen<this['parameters'][number]>;
 }

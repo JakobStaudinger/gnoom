@@ -5,6 +5,6 @@ export interface $split {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [input: string, delimeter: string];
+  parameters: [input: string, delimeter: string];
   return: string[];
 }

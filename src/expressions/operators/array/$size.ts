@@ -5,6 +5,6 @@ export interface $size {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [array: unknown[]];
+  parameters: [array: unknown[]];
   return: number;
 }

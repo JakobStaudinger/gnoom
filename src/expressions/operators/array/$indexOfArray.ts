@@ -5,7 +5,7 @@ export interface $indexOfArray {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     haystack: unknown[],
     needle: unknown,
     start?: number,

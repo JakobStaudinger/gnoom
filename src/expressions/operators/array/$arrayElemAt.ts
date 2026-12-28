@@ -5,6 +5,6 @@ export interface $arrayElemAt {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [array: unknown[], index: number];
-  return: this['arguments'][0][number];
+  parameters: [array: unknown[], index: number];
+  return: this['parameters'][0][number];
 }

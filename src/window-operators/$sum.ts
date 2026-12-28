@@ -5,6 +5,6 @@ export interface $sum {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [value: number];
-  return: this['arguments'][0];
+  parameters: [value: number];
+  return: this['parameters'][0];
 }

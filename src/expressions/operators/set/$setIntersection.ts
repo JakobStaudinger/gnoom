@@ -5,6 +5,6 @@ export interface $setIntersection {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [x: unknown[], y: unknown[], ...values: unknown[][]];
-  return: this['arguments'][number][number][];
+  parameters: [x: unknown[], y: unknown[], ...values: unknown[][]];
+  return: this['parameters'][number][number][];
 }

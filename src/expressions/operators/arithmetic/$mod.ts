@@ -5,6 +5,6 @@ export interface $mod {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [dividend: number, divisor: number];
+  parameters: [dividend: number, divisor: number];
   return: number;
 }

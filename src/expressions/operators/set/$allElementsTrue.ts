@@ -5,6 +5,6 @@ export interface $allElementsTrue {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [values: unknown[]];
+  parameters: [values: unknown[]];
   return: boolean;
 }

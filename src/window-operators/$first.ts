@@ -5,6 +5,6 @@ export interface $first {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [value: unknown];
-  return: this['arguments'][0];
+  parameters: [value: unknown];
+  return: this['parameters'][0];
 }

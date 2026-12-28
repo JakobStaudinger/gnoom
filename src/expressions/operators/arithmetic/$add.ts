@@ -5,6 +5,6 @@ export interface $add {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [x: number | Date, y: number, ...others: number[]];
-  return: this['arguments'][0] extends number ? number : Date;
+  parameters: [x: number | Date, y: number, ...others: number[]];
+  return: this['parameters'][0] extends number ? number : Date;
 }

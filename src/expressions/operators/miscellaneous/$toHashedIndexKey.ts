@@ -5,6 +5,6 @@ export interface $toHashedIndexKey {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [val: unknown];
+  parameters: [val: unknown];
   return: number;
 }

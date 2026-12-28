@@ -16,7 +16,7 @@ export type TypeScriptToMongoSyntax<
 > = {
   [K in keyof Operators]: Operators[K] extends infer Op
     ? Op extends FunctionSignature
-      ? TypeScriptParametersToMongoSyntax<State, Op['arguments'], MaxDepth>
+      ? TypeScriptParametersToMongoSyntax<State, Op['parameters'], MaxDepth>
       : GnoomError<{
           message: `Error in declaration of "${K & string}". This is a bug in the libary, please report this issue.`;
         }>

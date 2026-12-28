@@ -6,6 +6,6 @@ export interface $avg {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [value: number];
-  return: Widen<this['arguments'][0]>;
+  parameters: [value: number];
+  return: Widen<this['parameters'][0]>;
 }

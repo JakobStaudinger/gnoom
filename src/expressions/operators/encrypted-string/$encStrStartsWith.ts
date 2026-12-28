@@ -6,7 +6,7 @@ export interface $encStrStartsWith {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       input: unknown;
       prefix: string;

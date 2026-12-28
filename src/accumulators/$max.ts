@@ -7,6 +7,6 @@ export interface $max {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [value: Primitive];
-  return: Widen<this['arguments'][0]>;
+  parameters: [value: Primitive];
+  return: Widen<this['parameters'][0]>;
 }

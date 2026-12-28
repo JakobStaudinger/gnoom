@@ -6,7 +6,7 @@ export interface $replaceOne {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       input: string;
       find: string;

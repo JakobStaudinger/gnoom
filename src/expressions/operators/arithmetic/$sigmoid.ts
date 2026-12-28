@@ -6,12 +6,12 @@ export interface $sigmoid {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [input: Const<{ input: number | null; onNull?: unknown }>];
+  parameters: [input: Const<{ input: number | null; onNull?: unknown }>];
   return:
-    | NonNullable<this['arguments'][0]['input']>
-    | (null extends this['arguments'][0]['input']
-        ? 'onNull' extends keyof this['arguments'][0]
-          ? this['arguments'][0]['onNull']
+    | NonNullable<this['parameters'][0]['input']>
+    | (null extends this['parameters'][0]['input']
+        ? 'onNull' extends keyof this['parameters'][0]
+          ? this['parameters'][0]['onNull']
           : null
         : never);
 }

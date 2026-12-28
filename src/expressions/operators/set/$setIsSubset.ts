@@ -5,6 +5,6 @@ export interface $setIsSubset {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [x: unknown[], y: unknown[]];
+  parameters: [x: unknown[], y: unknown[]];
   return: boolean;
 }

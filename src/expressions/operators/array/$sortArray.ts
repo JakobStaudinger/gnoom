@@ -7,6 +7,6 @@ export interface $sortArray {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [input: Const<{ input: unknown[]; sortBy: AnyObject | 1 | -1 }>];
-  return: this['arguments'][0]['input'][number][];
+  parameters: [input: Const<{ input: unknown[]; sortBy: AnyObject | 1 | -1 }>];
+  return: this['parameters'][0]['input'][number][];
 }

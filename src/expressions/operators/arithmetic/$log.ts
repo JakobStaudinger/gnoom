@@ -5,6 +5,6 @@ export interface $log {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [x: number | null, base: number | null];
-  return: this['arguments'][0];
+  parameters: [x: number | null, base: number | null];
+  return: this['parameters'][0];
 }

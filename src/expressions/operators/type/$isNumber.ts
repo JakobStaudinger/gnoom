@@ -5,6 +5,6 @@ export interface $isNumber {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [value: unknown | number];
+  parameters: [value: unknown | number];
   return: boolean;
 }

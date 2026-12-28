@@ -5,6 +5,6 @@ export interface $setEquals {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [x: unknown[], y: unknown[], ...values: unknown[][]];
+  parameters: [x: unknown[], y: unknown[], ...values: unknown[][]];
   return: boolean;
 }

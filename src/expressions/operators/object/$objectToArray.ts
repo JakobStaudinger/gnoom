@@ -6,8 +6,8 @@ export interface $objectToArray {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [obj: object];
-  return: Entries<StripConst<this['arguments'][0]>>;
+  parameters: [obj: object];
+  return: Entries<StripConst<this['parameters'][0]>>;
 }
 
 type Entries<O> = [keyof O, O[keyof O]];

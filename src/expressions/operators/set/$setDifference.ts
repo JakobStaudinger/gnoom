@@ -5,6 +5,6 @@ export interface $setDifference {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [x: unknown[], y: unknown[]];
-  return: this['arguments'][0][number][];
+  parameters: [x: unknown[], y: unknown[]];
+  return: this['parameters'][0][number][];
 }

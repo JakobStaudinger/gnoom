@@ -5,6 +5,6 @@ export interface $or {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [...expressions: boolean[]];
+  parameters: [...expressions: boolean[]];
   return: boolean;
 }

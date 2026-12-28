@@ -5,6 +5,6 @@ export interface $strLenCP {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [input: string];
+  parameters: [input: string];
   return: number;
 }

@@ -5,6 +5,6 @@ export interface $rand {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [];
+  parameters: [];
   return: number;
 }

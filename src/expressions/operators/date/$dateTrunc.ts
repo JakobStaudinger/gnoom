@@ -7,7 +7,7 @@ export interface $dateTrunc {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       date: Date | null;
       unit: TimeUnit;

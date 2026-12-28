@@ -6,6 +6,6 @@ export interface $firstN {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [value: Const<{ input: unknown; n: number }>];
-  return: this['arguments'][0]['input'][];
+  parameters: [value: Const<{ input: unknown; n: number }>];
+  return: this['parameters'][0]['input'][];
 }

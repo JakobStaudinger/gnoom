@@ -5,6 +5,6 @@ export interface $strcasecmp {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [x: string, y: string];
+  parameters: [x: string, y: string];
   return: -1 | 0 | 1;
 }

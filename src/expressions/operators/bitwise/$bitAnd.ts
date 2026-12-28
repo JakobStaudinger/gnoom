@@ -5,6 +5,6 @@ export interface $bitAnd {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [...numbers: number[]];
+  parameters: [...numbers: number[]];
   return: number;
 }

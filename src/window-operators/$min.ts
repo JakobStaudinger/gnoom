@@ -6,6 +6,6 @@ export interface $min {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [value: Primitive];
-  return: this['arguments'][0];
+  parameters: [value: Primitive];
+  return: this['parameters'][0];
 }

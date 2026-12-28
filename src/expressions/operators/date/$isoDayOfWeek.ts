@@ -6,6 +6,6 @@ export interface $isoDayOfWeek {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [date: Date | Const<{ date: Date; timezone?: string }>];
+  parameters: [date: Date | Const<{ date: Date; timezone?: string }>];
   return: number;
 }

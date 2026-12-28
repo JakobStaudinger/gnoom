@@ -5,6 +5,6 @@ export interface $denseRank {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [];
+  parameters: [];
   return: number;
 }

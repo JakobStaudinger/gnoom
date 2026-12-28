@@ -5,6 +5,6 @@ export interface $multiply {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [x: number, y: number, ...others: number[]];
+  parameters: [x: number, y: number, ...others: number[]];
   return: number;
 }

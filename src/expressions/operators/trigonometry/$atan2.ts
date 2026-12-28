@@ -5,6 +5,6 @@ export interface $atan2 {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [y: number, x: number];
+  parameters: [y: number, x: number];
   return: number;
 }

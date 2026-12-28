@@ -7,8 +7,8 @@ export interface $meta {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [keyword: Const<keyof MetaVariables>];
-  return: this['arguments'][0] extends Const<
+  parameters: [keyword: Const<keyof MetaVariables>];
+  return: this['parameters'][0] extends Const<
     infer Key extends keyof MetaVariables
   >
     ? MetaVariables[Key]

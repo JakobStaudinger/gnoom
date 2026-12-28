@@ -6,6 +6,6 @@ export interface $last {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [input: unknown[]];
-  return: Last<this['arguments'][0]>;
+  parameters: [input: unknown[]];
+  return: Last<this['parameters'][0]>;
 }

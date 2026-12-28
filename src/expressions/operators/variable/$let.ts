@@ -7,6 +7,6 @@ export interface $let {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [input: Const<{ vars: Const<AnyObject>; in: unknown }>];
-  return: this['arguments'][0]['in'];
+  parameters: [input: Const<{ vars: Const<AnyObject>; in: unknown }>];
+  return: this['parameters'][0]['in'];
 }

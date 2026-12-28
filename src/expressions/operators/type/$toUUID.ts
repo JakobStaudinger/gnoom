@@ -6,6 +6,6 @@ export interface $toUUID {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [value: unknown];
+  parameters: [value: unknown];
   return: UUID;
 }

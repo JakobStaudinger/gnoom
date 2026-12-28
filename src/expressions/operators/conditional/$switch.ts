@@ -6,13 +6,13 @@ export interface $switch {
 }
 
 interface Signature extends FunctionSignature {
-  arguments: [
+  parameters: [
     input: Const<{
       branches: Const<Const<{ case: boolean; then: unknown }>[]>;
       default?: unknown;
     }>
   ];
   return:
-    | this['arguments'][0]['branches'][number]['then']
-    | this['arguments'][0]['default'];
+    | this['parameters'][0]['branches'][number]['then']
+    | this['parameters'][0]['default'];
 }

@@ -8,7 +8,7 @@ export interface $dateFromParts {
 
 interface Signature extends FunctionSignature {
   // TODO: maybe implement ISO 8601 version
-  arguments: [
+  parameters: [
     input: Const<
       Required<Pick<DateParts, 'year'>> &
         Partial<DateParts> & { timezone?: string }

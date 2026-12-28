@@ -1,10 +1,11 @@
 import { FunctionSignature } from '../../../types/evaluate';
+import { Nullable, PropagateNull } from '../../../types/nullable';
 
 export interface $log {
   $log: Signature;
 }
 
 interface Signature extends FunctionSignature {
-  parameters: [x: number | null, base: number | null];
-  return: this['parameters'][0];
+  parameters: [x: Nullable<number>, base: Nullable<number>];
+  return: PropagateNull<number, this['parameters']>;
 }

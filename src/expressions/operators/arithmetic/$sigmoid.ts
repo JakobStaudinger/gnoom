@@ -1,4 +1,5 @@
 import { FunctionSignature } from '../../../types/evaluate';
+import { Nullable, PropagateNull, ApplyOnNull } from '../../../types/nullable';
 import { Const } from '../../const';
 
 export interface $sigmoid {
@@ -6,12 +7,9 @@ export interface $sigmoid {
 }
 
 interface Signature extends FunctionSignature {
-  parameters: [input: Const<{ input: number | null; onNull?: unknown }>];
-  return:
-    | NonNullable<this['parameters'][0]['input']>
-    | (null extends this['parameters'][0]['input']
-        ? 'onNull' extends keyof this['parameters'][0]
-          ? this['parameters'][0]['onNull']
-          : null
-        : never);
+  parameters: [input: Const<{ input: Nullable<number>; onNull?: unknown }>];
+  return: ApplyOnNull<
+    PropagateNull<number, this['parameters'][0]['input']>,
+    this['parameters'][0]
+  >;
 }

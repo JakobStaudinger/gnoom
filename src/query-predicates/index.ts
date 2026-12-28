@@ -10,7 +10,7 @@ import { GeospatialOperators } from './geospatial';
 import { LogicalOperators } from './logical';
 import { MiscellaneousOperators } from './miscellaneous';
 import { Primitive } from '../types/primitive';
-import { Nullable } from '../types/nullable';
+import { Nullable, WidenNull } from '../types/nullable';
 
 export type QueryPredicate<State extends AggregateState> = {
   [K in DeepKeyof<State['T']>]?: QueryOperator<DeepType<State['T'], K>>;
@@ -96,12 +96,6 @@ type NarrowType<_T, S> = S extends { $type: infer Type }
 type NarrowNot<T, S> = S extends { $not: infer Predicate }
   ? NarrowHelper<T, Negate<Predicate>>
   : unknown;
-
-type WidenNull<T> = null extends T
-  ? Nullable<T>
-  : undefined extends T
-    ? Nullable<T>
-    : T;
 
 type TypeMap = {
   number: number;

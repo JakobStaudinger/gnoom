@@ -9,6 +9,7 @@ describe('$subtract', () => {
     nullable: number | null;
     date: Date;
     nullableDate: Date | null;
+    whatever: Date | number;
   }
 
   it('should return a number', () => {
@@ -63,5 +64,12 @@ describe('$subtract', () => {
       $subtract: [null, '$date']
     });
     expectTypeOf(result).toEqualTypeOf<null>();
+  });
+
+  it('should return Date | number for a mixed input type', () => {
+    const result = evaluate<InitialState<Input>>()({
+      $subtract: ['$whatever', 2]
+    });
+    expectTypeOf(result).toEqualTypeOf<Date | number>();
   });
 });

@@ -7,5 +7,5 @@ export interface $trunc {
 
 interface Signature extends FunctionSignature {
   parameters: [x: Nullable<number>, digits?: Nullable<number>];
-  return: PropagateNull<number, this['parameters']>;
+  return: PropagateNull<number, this['arguments']>;
 }

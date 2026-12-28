@@ -8,8 +8,7 @@ export interface $sigmoid {
 
 interface Signature extends FunctionSignature {
   parameters: [input: Const<{ input: Nullable<number>; onNull?: unknown }>];
-  return: ApplyOnNull<
-    PropagateNull<number, this['parameters'][0]['input']>,
-    this['parameters'][0]
-  >;
+  return: this['arguments'] extends [{ input: infer I }]
+    ? ApplyOnNull<PropagateNull<number, I>, this['arguments'][0]>
+    : never;
 }

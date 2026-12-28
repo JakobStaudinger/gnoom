@@ -7,5 +7,5 @@ export interface $log {
 
 interface Signature extends FunctionSignature {
   parameters: [x: Nullable<number>, base: Nullable<number>];
-  return: PropagateNull<number, this['parameters']>;
+  return: PropagateNull<number, this['arguments']>;
 }

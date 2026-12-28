@@ -7,5 +7,5 @@ export interface $pow {
 
 interface Signature extends FunctionSignature {
   parameters: [x: Nullable<number>, exponent: Nullable<number>];
-  return: PropagateNull<number, this['parameters']>;
+  return: PropagateNull<number, this['arguments']>;
 }

@@ -7,5 +7,5 @@ export interface $divide {
 
 interface Signature extends FunctionSignature {
   parameters: [dividend: Nullable<number>, divisor: Nullable<number>];
-  return: PropagateNull<number, this['parameters']>;
+  return: PropagateNull<number, this['arguments']>;
 }

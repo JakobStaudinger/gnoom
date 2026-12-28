@@ -7,5 +7,5 @@ export interface $round {
 
 interface Signature extends FunctionSignature {
   parameters: [x: Nullable<number>, places?: Nullable<number>];
-  return: PropagateNull<number, this['parameters']>;
+  return: PropagateNull<number, this['arguments']>;
 }

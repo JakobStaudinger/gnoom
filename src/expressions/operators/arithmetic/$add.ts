@@ -11,8 +11,7 @@ interface Signature extends FunctionSignature {
     y: Nullable<number>,
     ...others: Nullable<number>[]
   ];
-  return: PropagateNull<
-    NonNullable<this['parameters'][0]> extends number ? number : Date,
-    this['parameters']
-  >;
+  return: this['arguments'] extends [infer X, ...infer _Rest]
+    ? PropagateNull<NonNullable<X>, this['arguments']>
+    : never;
 }

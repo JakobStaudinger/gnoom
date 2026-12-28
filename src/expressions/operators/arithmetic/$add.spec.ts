@@ -9,6 +9,7 @@ describe('$add', () => {
     nullable: number | null;
     date: Date;
     nullableDate: Date | null;
+    whatever: Date | number;
   }
 
   it('should return a number', () => {
@@ -48,5 +49,10 @@ describe('$add', () => {
   it('should return only null if the first argument is null', () => {
     const result = evaluate<InitialState<Input>>()({ $add: [null, 2] });
     expectTypeOf(result).toEqualTypeOf<null>();
+  });
+
+  it('should return Date | number if the first argument can be either', () => {
+    const result = evaluate<InitialState<Input>>()({ $add: ['$whatever', 2] });
+    expectTypeOf(result).toEqualTypeOf<Date | number>();
   });
 });

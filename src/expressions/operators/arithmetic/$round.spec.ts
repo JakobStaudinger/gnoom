@@ -35,4 +35,9 @@ describe('$round', () => {
     const result = evaluate<InitialState<Input>>()({ $round: null });
     expectTypeOf(result).toEqualTypeOf<null>();
   });
+
+  it('should accept a second argument', () => {
+    const result = evaluate<InitialState<Input>>()({ $round: ['$number', 5] });
+    expectTypeOf(result).toEqualTypeOf<number>();
+  });
 });

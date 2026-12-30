@@ -1,23 +1,21 @@
-import { expectTypeOf } from 'expect-type';
-import { InitialState } from '../types/aggregate-state';
-import { evaluateAccumulator } from './testing/evaluate-accumulator';
+import { Test } from '../testing/test';
 
-describe('$median', () => {
-  interface Input {
-    number: number;
-  }
+Test.new('$median')
+  .withSchema<{ number: number }>()
+  .build(({ withData, test }) => {
+    withData([
+      { number: 1 },
+      { number: 2 },
+      { number: 3 },
+      { number: 6 },
+      { number: 41000 }
+    ]);
 
-  it('should evaluate to a number when passing in a property', () => {
-    const result = evaluateAccumulator<InitialState<Input>>()({
-      $median: { input: '$number', method: 'approximate' }
-    });
-    expectTypeOf(result).toEqualTypeOf<number>();
+    test('should return the median of all documents')
+      .accumulator({ $median: { input: '$number', method: 'approximate' } })
+      .assert<number>(3);
+
+    test('should work with constants')
+      .accumulator({ $median: { input: 1, method: 'approximate' } })
+      .assert<number>(1);
   });
-
-  it('should evaluate to a number when passing in a constant', () => {
-    const result = evaluateAccumulator<InitialState<Input>>()({
-      $median: { input: 1, method: 'approximate' }
-    });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
-});

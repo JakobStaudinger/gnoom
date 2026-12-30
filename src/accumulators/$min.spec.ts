@@ -1,30 +1,23 @@
-import { expectTypeOf } from 'expect-type';
-import { InitialState } from '../types/aggregate-state';
-import { evaluateAccumulator } from './testing/evaluate-accumulator';
+import { Test } from '../testing/test';
 
-describe('$min', () => {
-  interface Input {
-    number: number;
-  }
+Test.new('$min')
+  .withSchema<{ number: number; string: string }>()
+  .build(({ withData, test }) => {
+    withData([
+      { number: 1, string: 'hi' },
+      { number: 30, string: 'hello' },
+      { number: 10, string: 'apple' }
+    ]);
 
-  it('should evaluate to a number when passing in a property', () => {
-    const result = evaluateAccumulator<InitialState<Input>>()({
-      $min: '$number'
-    });
-    expectTypeOf(result).toEqualTypeOf<number>();
+    test('should evaluate to a number')
+      .accumulator({ $min: '$number' })
+      .assert<number>(1);
+
+    test('should work with constants')
+      .accumulator({ $min: 1 })
+      .assert<number>(1);
+
+    test('should work with strings')
+      .accumulator({ $min: '$string' })
+      .assert<string>('apple');
   });
-
-  it('should evaluate to a number when passing in a constant', () => {
-    const result = evaluateAccumulator<InitialState<Input>>()({
-      $min: 1
-    });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
-
-  it('should work with strings', () => {
-    const result = evaluateAccumulator<InitialState<Input>>()({
-      $min: 'hi'
-    });
-    expectTypeOf(result).toEqualTypeOf<string>();
-  });
-});

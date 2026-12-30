@@ -1,23 +1,25 @@
-import { expectTypeOf } from 'expect-type';
-import { InitialState } from '../types/aggregate-state';
-import { evaluateAccumulator } from './testing/evaluate-accumulator';
+import { Test } from '../testing/test';
 
-describe('$percentile', () => {
-  interface Input {
-    number: number;
-  }
+Test.new('$percentile')
+  .withSchema<{ number: number }>()
+  .build(({ withData, test }) => {
+    withData([
+      { number: 1 },
+      { number: 2 },
+      { number: 3 },
+      { number: 6 },
+      { number: 41000 }
+    ]);
 
-  it('should evaluate to a number when passing in a property', () => {
-    const result = evaluateAccumulator<InitialState<Input>>()({
-      $percentile: { input: '$number', method: 'approximate', p: [99] }
-    });
-    expectTypeOf(result).toEqualTypeOf<number[]>();
+    test('should return the given percentile of all documents')
+      .accumulator({
+        $percentile: { input: '$number', method: 'approximate', p: [0.25, 0.8] }
+      })
+      .assert<number[]>([2, 6]);
+
+    test('should work with constants')
+      .accumulator({
+        $percentile: { input: 1, method: 'approximate', p: [0.37] }
+      })
+      .assert<number[]>([1]);
   });
-
-  it('should evaluate to a number when passing in a constant', () => {
-    const result = evaluateAccumulator<InitialState<Input>>()({
-      $percentile: { input: 1, method: 'approximate', p: [99] }
-    });
-    expectTypeOf(result).toEqualTypeOf<number[]>();
-  });
-});

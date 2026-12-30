@@ -1,23 +1,21 @@
-import { expectTypeOf } from 'expect-type';
-import { InitialState } from '../types/aggregate-state';
-import { evaluateAccumulator } from './testing/evaluate-accumulator';
+import { Test } from '../testing/test';
 
-describe('$stdDevPop', () => {
-  interface Input {
-    number: number;
-  }
+Test.new('$stdDevPop')
+  .withSchema<{ number: number }>()
+  .build(({ withData, test }) => {
+    withData([
+      { number: 1 },
+      { number: 20 },
+      { number: 30 },
+      { number: 20 },
+      { number: 10 }
+    ]);
 
-  it('should evaluate to a number when passing in a property', () => {
-    const result = evaluateAccumulator<InitialState<Input>>()({
-      $stdDevPop: '$number'
-    });
-    expectTypeOf(result).toEqualTypeOf<number>();
+    test('should work with properties')
+      .accumulator({ $stdDevPop: '$number' })
+      .assert<number>(9.88736567544662);
+
+    test('should work with constants')
+      .accumulator({ $stdDevPop: 1 })
+      .assert<number>(0);
   });
-
-  it('should evaluate to a number when passing in a constant', () => {
-    const result = evaluateAccumulator<InitialState<Input>>()({
-      $stdDevPop: 1
-    });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
-});

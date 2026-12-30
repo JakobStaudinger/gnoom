@@ -1,33 +1,28 @@
-import { expectTypeOf } from 'expect-type';
-import { InitialState } from '../types/aggregate-state';
-import { evaluateAccumulator } from './testing/evaluate-accumulator';
+import { inAnyOrder } from '../testing/in-any-order';
+import { Test } from '../testing/test';
 
-describe('$maxN', () => {
-  interface Input {
-    number: number;
-  }
+Test.new('$maxN')
+  .withSchema<{ number: number; string: string }>()
+  .build(({ withData, test }) => {
+    withData([
+      { number: 1, string: 'hi' },
+      { number: 30, string: 'hello' },
+      { number: 10, string: 'apple' }
+    ]);
 
-  it('should evaluate to a number when passing in a property', () => {
-    const result = evaluateAccumulator<InitialState<Input>>()({
-      $maxN: {
-        input: '$number',
-        n: 3
-      }
-    });
-    expectTypeOf(result).toEqualTypeOf<number[]>();
+    test('should return an array of input documents')
+      .accumulator({ $maxN: { input: '$number', n: 2 } })
+      .assert<number[]>(inAnyOrder([10, 30]));
+
+    test('should work with constants')
+      .accumulator({ $maxN: { input: 1, n: 3 } })
+      .assert<number[]>([1, 1, 1]);
+
+    test('should work with strings')
+      .accumulator({ $maxN: { input: '$string', n: 2 } })
+      .assert<string[]>(inAnyOrder(['hi', 'hello']));
+
+    test('should be able to return less elements than the maximum')
+      .accumulator({ $maxN: { input: 1, n: 10 } })
+      .assert<number[]>([1, 1, 1]);
   });
-
-  it('should evaluate to a number when passing in a constant', () => {
-    const result = evaluateAccumulator<InitialState<Input>>()({
-      $maxN: { input: 1, n: 3 }
-    });
-    expectTypeOf(result).toEqualTypeOf<number[]>();
-  });
-
-  it('should work with strings', () => {
-    const result = evaluateAccumulator<InitialState<Input>>()({
-      $maxN: { input: 'hi', n: 10 }
-    });
-    expectTypeOf(result).toEqualTypeOf<string[]>();
-  });
-});

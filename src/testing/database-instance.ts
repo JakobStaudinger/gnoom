@@ -1,6 +1,5 @@
 import { Db, MongoClient } from 'mongodb';
 import { MongoMemoryServer } from 'mongodb-memory-server-core';
-import { AnyObject } from '../types/object';
 
 export class DatabaseInstance {
   public readonly db: Db;
@@ -29,7 +28,7 @@ export class DatabaseInstance {
     await this.server.stop();
   }
 
-  public async insertData(data: { [collection: string]: AnyObject[] }) {
+  public async insertData(data: { [collection: string]: object[] }) {
     await Promise.all(
       Object.entries(data).map(([collection, documents]) =>
         this.collection(collection).insertMany(documents.flat(Infinity), {
@@ -39,7 +38,7 @@ export class DatabaseInstance {
     );
   }
 
-  public collection<T extends AnyObject>(name: string) {
+  public collection<T extends object>(name: string) {
     return this.db.collection<T>(name);
   }
 }

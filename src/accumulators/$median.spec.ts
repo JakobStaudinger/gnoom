@@ -2,15 +2,14 @@ import { Test } from '../testing/test';
 
 Test.new('$median')
   .withSchema<{ number: number }>()
-  .build(({ withData, test }) => {
-    withData([
-      { number: 1 },
-      { number: 2 },
-      { number: 3 },
-      { number: 6 },
-      { number: 41000 }
-    ]);
-
+  .withData([
+    { number: 1 },
+    { number: 2 },
+    { number: 3 },
+    { number: 6 },
+    { number: 41000 }
+  ])
+  .build(({ test }) => {
     test('should return the median of all documents')
       .accumulator({ $median: { input: '$number', method: 'approximate' } })
       .assert<number>(3);

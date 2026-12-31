@@ -2,13 +2,12 @@ import { Test } from '../testing/test';
 
 Test.new('$max')
   .withSchema<{ number: number; string: string }>()
-  .build(({ withData, test }) => {
-    withData([
-      { number: 1, string: 'hi' },
-      { number: 30, string: 'hello' },
-      { number: 10, string: 'apple' }
-    ]);
-
+  .withData([
+    { number: 1, string: 'hi' },
+    { number: 30, string: 'hello' },
+    { number: 10, string: 'apple' }
+  ])
+  .build(({ test }) => {
     test('should evaluate to a number')
       .accumulator({ $max: '$number' })
       .assert<number>(30);

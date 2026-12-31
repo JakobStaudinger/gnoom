@@ -3,13 +3,12 @@ import { Test } from '../testing/test';
 
 Test.new('$minN')
   .withSchema<{ number: number; string: string }>()
-  .build(({ withData, test }) => {
-    withData([
-      { number: 1, string: 'hi' },
-      { number: 30, string: 'hello' },
-      { number: 10, string: 'apple' }
-    ]);
-
+  .withData([
+    { number: 1, string: 'hi' },
+    { number: 30, string: 'hello' },
+    { number: 10, string: 'apple' }
+  ])
+  .build(({ test }) => {
     test('should return an array of input documents')
       .accumulator({ $minN: { input: '$number', n: 2 } })
       .assert<number[]>(inAnyOrder([1, 10]));

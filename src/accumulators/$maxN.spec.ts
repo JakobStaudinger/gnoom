@@ -3,13 +3,12 @@ import { Test } from '../testing/test';
 
 Test.new('$maxN')
   .withSchema<{ number: number; string: string }>()
-  .build(({ withData, test }) => {
-    withData([
-      { number: 1, string: 'hi' },
-      { number: 30, string: 'hello' },
-      { number: 10, string: 'apple' }
-    ]);
-
+  .withData([
+    { number: 1, string: 'hi' },
+    { number: 30, string: 'hello' },
+    { number: 10, string: 'apple' }
+  ])
+  .build(({ test }) => {
     test('should return an array of input documents')
       .accumulator({ $maxN: { input: '$number', n: 2 } })
       .assert<number[]>(inAnyOrder([10, 30]));

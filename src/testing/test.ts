@@ -20,17 +20,14 @@ interface TestData {
 }
 
 interface CallbackData<S extends AggregateState> {
-  withData(data: S['T'][]): void;
-
   test(name: string): TestCase<S>;
   context(name: string): TestContext<S>;
 }
 
 interface TestCase<S extends AggregateState> {
-  before: Callback[];
+  before: AsyncCallback[];
 
   withSchema<Schema extends object>(): TestCase<InitialState<Schema>>;
-
   withData(data: S['T'][], options?: { clear: boolean }): this;
 
   accumulator<const E extends AccumulatorExpression<S>>(
@@ -42,7 +39,11 @@ interface TestCase<S extends AggregateState> {
 }
 
 interface TestContext<S extends AggregateState> {
+  before: SyncCallback[];
+  after: SyncCallback[];
+
   withSchema<Schema extends object>(): TestContext<InitialState<Schema>>;
+  withData(data: S['T'][], options?: { clear: boolean }): this;
 
   build(callback: (data: CallbackData<S>) => void): void;
 }
@@ -75,36 +76,48 @@ type AssertError<E extends string, R> =
 
 export class Test<T extends TestData> {
   private context: TestContext<T['schema']>;
-  private database!: DatabaseInstance;
 
   private constructor(name: string) {
-    this.context = testContext(() => this.database)(name);
+    this.context = this.buildContext(name);
   }
 
   public static new<Input extends object>(name: string) {
     return new Test<TestData & { input: Input }>(name);
   }
 
+  private buildContext(name: string): TestContext<T['schema']> {
+    let database: DatabaseInstance;
+    const context = testContext(() => database)(name);
+    context.before.push(() => {
+      beforeAll(async () => {
+        database = await DatabaseInstance.new();
+      });
+
+      beforeEach(async () => {
+        await database.drop();
+      });
+    });
+
+    context.after.push(() => {
+      afterAll(async () => {
+        await database.close();
+      });
+    });
+
+    return context;
+  }
+
   public withSchema<S extends object>(): Test<T & { schema: InitialState<S> }> {
     return this as ReturnType<typeof this.withSchema<S>>;
   }
 
+  public withData(data: T['schema']['T'][], options?: { clear: boolean }) {
+    this.context.withData(data, options);
+    return this;
+  }
+
   public build(callback: (props: CallbackData<T['schema']>) => void) {
-    this.context.build((data) => {
-      beforeAll(async () => {
-        this.database = await DatabaseInstance.new();
-      });
-
-      beforeEach(async () => {
-        await this.database.drop();
-      });
-
-      callback(data);
-
-      afterAll(async () => {
-        await this.database.close();
-      });
-    });
+    this.context.build(callback);
   }
 }
 
@@ -114,22 +127,42 @@ function testContext<S extends AggregateState>(
   getDatabase: GetDatabase
 ): (name: string) => TestContext<S> {
   return (name) => ({
+    before: [],
+    after: [],
+
     withSchema<Schema extends object>() {
       return this as ReturnType<typeof this.withSchema<Schema>>;
     },
-    build: (callback) => {
-      describe(name, () => {
-        callback({
-          withData: (data) => {
-            beforeEach(async () => {
-              await getDatabase().insertData({ testData: data });
-            });
-          },
 
+    withData(data, options) {
+      this.before.push(() => {
+        beforeEach(async () => {
+          if (options?.clear !== false) {
+            await getDatabase().drop();
+          }
+
+          await getDatabase().insertData({ testData: data });
+        });
+      });
+
+      return this;
+    },
+
+    build(callback) {
+      describe(name, () => {
+        for (const fn of this.before) {
+          fn();
+        }
+
+        callback({
           context: testContext(getDatabase),
 
           test: testCase<S>(getDatabase)
         });
+
+        for (const fn of this.after) {
+          fn();
+        }
       });
     }
   });
@@ -139,7 +172,7 @@ function testCase<S extends AggregateState>(
   getDatabase: GetDatabase
 ): (name: string) => TestCase<S> {
   return (name) => ({
-    before: [] as Callback[],
+    before: [] as AsyncCallback[],
 
     withSchema<Schema extends object>() {
       return this as ReturnType<typeof this.withSchema<Schema>>;
@@ -181,13 +214,17 @@ function testCase<S extends AggregateState>(
   });
 }
 
-interface Callback {
+interface SyncCallback {
+  (): void;
+}
+
+interface AsyncCallback {
   (): void | Promise<void>;
 }
 
 function assertion<T>(
   name: string,
-  before: Callback[],
+  before: AsyncCallback[],
   implementation: () => Promise<T>
 ): AssertResult<unknown> {
   return {

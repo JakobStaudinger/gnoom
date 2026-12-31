@@ -11,18 +11,17 @@ Test.new('Expressions').build(({ context }) => {
         n: number;
       };
     }>()
-    .build(({ withData, test }) => {
-      withData([
-        {
-          n: 10,
-          s: 'hello',
-          nested: {
-            b: true,
-            n: 20
-          }
+    .withData([
+      {
+        n: 10,
+        s: 'hello',
+        nested: {
+          b: true,
+          n: 20
         }
-      ]);
-
+      }
+    ])
+    .build(({ test }) => {
       test('should accept a constant expression')
         .expression({ $abs: 42 })
         .assert<number>(42);
@@ -56,9 +55,8 @@ Test.new('Expressions').build(({ context }) => {
       array: number[];
       string: string;
     }>()
-    .build(({ withData, test }) => {
-      withData([{ number: 12, array: [1, 2, 3], string: 'hello' }]);
-
+    .withData([{ number: 12, array: [1, 2, 3], string: 'hello' }])
+    .build(({ test }) => {
       test('should allow literals')
         .expression({ $sigmoid: { input: 12 } })
         .assert<number>();
@@ -117,9 +115,8 @@ Test.new('Expressions').build(({ context }) => {
       number3: number;
       string: string;
     }>()
-    .build(({ withData, test }) => {
-      withData([{ number1: 1, number2: 2, number3: 3, string: 'four!' }]);
-
+    .withData([{ number1: 1, number2: 2, number3: 3, string: 'four!' }])
+    .build(({ test }) => {
       test('should accept arbitrarily many parameters')
         .expression({
           $add: ['$number1', '$number2', '$number3', 42, 69, '$number1']
@@ -162,16 +159,15 @@ Test.new('Expressions').build(({ context }) => {
       number1: number;
       number2: number;
     }>()
-    .build(({ withData, test }) => {
-      withData([
-        {
-          date1: new Date('1900-01-01'),
-          date2: new Date('1970-01-01'),
-          number1: 86_400_000,
-          number2: 31_536_000_000
-        }
-      ]);
-
+    .withData([
+      {
+        date1: new Date('1900-01-01'),
+        date2: new Date('1970-01-01'),
+        number1: 86_400_000,
+        number2: 31_536_000_000
+      }
+    ])
+    .build(({ test }) => {
       test('should add two numbers and result in a number')
         .expression({ $add: ['$number1', '$number2'] })
         .assert<number>(31_622_400_000);

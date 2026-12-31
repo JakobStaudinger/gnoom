@@ -2,15 +2,14 @@ import { Test } from '../testing/test';
 
 Test.new('$percentile')
   .withSchema<{ number: number }>()
-  .build(({ withData, test }) => {
-    withData([
-      { number: 1 },
-      { number: 2 },
-      { number: 3 },
-      { number: 6 },
-      { number: 41000 }
-    ]);
-
+  .withData([
+    { number: 1 },
+    { number: 2 },
+    { number: 3 },
+    { number: 6 },
+    { number: 41000 }
+  ])
+  .build(({ test }) => {
     test('should return the given percentile of all documents')
       .accumulator({
         $percentile: { input: '$number', method: 'approximate', p: [0.25, 0.8] }

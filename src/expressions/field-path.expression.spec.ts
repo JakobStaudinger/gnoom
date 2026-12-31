@@ -33,21 +33,20 @@ Test.new('Field path expressions')
       }[];
     }[];
   }>()
-  .build(({ withData, test }) => {
-    withData([
-      {
-        arrayOfArrays: [{ nestedArray: [1, 2] }, { nestedArray: [2, 3] }],
-        arrayOfObjects: [{ value: 1 }, { value: 2 }],
-        complex: true,
-        complexNested: [],
-        matrix: [[[{ name: 'test', value: true }]]],
-        n: 42,
-        nested: { value: true },
-        nullable: null,
-        very: { deeply: { nested: { value: 120 } } }
-      }
-    ]);
-
+  .withData([
+    {
+      arrayOfArrays: [{ nestedArray: [1, 2] }, { nestedArray: [2, 3] }],
+      arrayOfObjects: [{ value: 1 }, { value: 2 }],
+      complex: true,
+      complexNested: [],
+      matrix: [[[{ name: 'test', value: true }]]],
+      n: 42,
+      nested: { value: true },
+      nullable: null,
+      very: { deeply: { nested: { value: 120 } } }
+    }
+  ])
+  .build(({ test }) => {
     test('should evaluate to the type of the property')
       .expression('$n')
       .assert<number>(42);

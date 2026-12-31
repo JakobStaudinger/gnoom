@@ -1,14 +1,11 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
+import { Test } from '../../../testing/test';
 
-describe('$let', () => {
-  it('should not leak Const from a scalar', () => {
-    const result = evaluate()({ $let: { vars: { a: 1 }, in: 'q' } });
-    expectTypeOf(result).toEqualTypeOf<'q'>();
-  });
+Test.new('$let').build(({ test }) => {
+  test('should not leak Const from a scalar')
+    .expression({ $let: { vars: { a: 1 }, in: 'q' } })
+    .assert<'q'>();
 
-  it('should not leak Const from an object', () => {
-    const result = evaluate()({ $let: { vars: { a: 1 }, in: { x: 1 } } });
-    expectTypeOf(result).toEqualTypeOf<{ x: 1 }>();
-  });
+  test('should not leak Const from an object')
+    .expression({ $let: { vars: { a: 1 }, in: { x: 1 } } })
+    .assert<{ x: 1 }>();
 });

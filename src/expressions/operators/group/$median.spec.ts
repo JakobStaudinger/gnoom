@@ -1,23 +1,13 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
-import { InitialState } from '../../../types/aggregate-state';
+import { Test } from '../../../testing/test';
 
-describe('$median', () => {
-  interface Input {
-    array: number[];
-  }
+Test.new('$median')
+  .withSchema<{ array: number[] }>([{ array: [2, 3, 10] }])
+  .build(({ test }) => {
+    test('should evaluate to a number when passing in a property')
+      .expression({ $median: { input: '$array', method: 'approximate' } })
+      .assert<number>(3);
 
-  it('should evaluate to a number when passing in a property', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $median: { input: '$array', method: 'approximate' }
-    });
-    expectTypeOf(result).toEqualTypeOf<number>();
+    test('should evaluate to a number when passing in a constant')
+      .expression({ $median: { input: [1, 2, 3], method: 'approximate' } })
+      .assert<number>(2);
   });
-
-  it('should evaluate to a number when passing in a constant', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $median: { input: [1, 2, 3], method: 'approximate' }
-    });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
-});

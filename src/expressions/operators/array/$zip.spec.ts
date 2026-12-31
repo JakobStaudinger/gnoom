@@ -1,9 +1,7 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
+import { Test } from '../../../testing/test';
 
-describe('$zip', () => {
-  it('should not leak Const from array elements', () => {
-    const result = evaluate()({ $zip: { inputs: [['a'], ['b']] } });
-    expectTypeOf(result).toEqualTypeOf<('a' | 'b')[]>();
-  });
+Test.new('$zip').build(({ test }) => {
+  test('should not leak Const from array elements')
+    .expression({ $zip: { inputs: [['a'], ['b']] } })
+    .assert<('a' | 'b')[]>();
 });

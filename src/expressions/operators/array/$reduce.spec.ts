@@ -1,14 +1,11 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
-import { InitialState } from '../../../types/aggregate-state';
+import { Test } from '../../../testing/test';
 
-describe('$reduce', () => {
-  type Input = { tags: string[] };
-
-  it('should not leak Const from object results', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $reduce: { input: '$tags', initialValue: 0, in: { x: 1 } }
-    });
-    expectTypeOf(result).toEqualTypeOf<{ x: 1 }>();
+Test.new('$reduce')
+  .withSchema<{ tags: string[] }>([{ tags: ['1', '2'] }])
+  .build(({ test }) => {
+    test('should not leak Const from object results')
+      .expression({
+        $reduce: { input: '$tags', initialValue: 0, in: { x: 1 } }
+      })
+      .assert<{ x: 1 }>({ x: 1 });
   });
-});

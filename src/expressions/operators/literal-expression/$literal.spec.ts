@@ -1,51 +1,48 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
+import { Test } from '../../../testing/test';
 
-describe('$literal', () => {
-  it('should work with numbers', () => {
-    const result = evaluate()({ $literal: 42 });
-    expectTypeOf(result).toEqualTypeOf<42>();
-  });
+Test.new('$literal')
+  .withSchema([{}])
+  .build(({ test }) => {
+    test('should work with numbers')
+      .expression({ $literal: 42 })
+      .assert<42>(42);
 
-  it('should work with booleans', () => {
-    const result = evaluate()({ $literal: true });
-    expectTypeOf(result).toEqualTypeOf<true>();
-  });
+    test('should work with booleans')
+      .expression({ $literal: true })
+      .assert<true>(true);
 
-  it('should work with strings', () => {
-    const result = evaluate()({ $literal: '$foo' });
-    expectTypeOf(result).toEqualTypeOf<'$foo'>();
-  });
+    test('should work with strings')
+      .expression({ $literal: '$foo' })
+      .assert<'$foo'>('$foo');
 
-  it('should work with arrays', () => {
-    const result = evaluate()({ $literal: ['$foo', 42, true] });
-    expectTypeOf(result).toEqualTypeOf<['$foo', 42, true]>();
-  });
+    test('should work with arrays')
+      .expression({ $literal: ['$foo', 42, true] })
+      .assert<['$foo', 42, true]>(['$foo', 42, true]);
 
-  it('should work with arrays of arrays', () => {
-    const result = evaluate()({ $literal: [['$foo', 42, true]] });
-    expectTypeOf(result).toEqualTypeOf<[['$foo', 42, true]]>();
-  });
+    test('should work with arrays of arrays')
+      .expression({ $literal: [['$foo', 42, true]] })
+      .assert<[['$foo', 42, true]]>([['$foo', 42, true]]);
 
-  it('should work with objects', () => {
-    const result = evaluate()({
-      $literal: {
-        foo: 42,
-        nested: {
-          array: ['$foo', true]
+    test('should work with objects')
+      .expression({
+        $literal: {
+          foo: 42,
+          nested: {
+            array: ['$foo', true]
+          }
         }
-      }
-    });
-    expectTypeOf(result).toEqualTypeOf<{
-      foo: 42;
-      nested: {
-        array: ['$foo', true];
-      };
-    }>();
-  });
+      })
+      .assert<{
+        foo: 42;
+        nested: {
+          array: ['$foo', true];
+        };
+      }>({
+        foo: 42,
+        nested: { array: ['$foo', true] }
+      });
 
-  it('should work with empty arrays', () => {
-    const result = evaluate()({ $literal: [] });
-    expectTypeOf(result).toEqualTypeOf<[]>();
+    test('should work with empty arrays')
+      .expression({ $literal: [] })
+      .assert<[]>([]);
   });
-});

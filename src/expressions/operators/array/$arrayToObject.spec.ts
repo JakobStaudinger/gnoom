@@ -1,16 +1,14 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
+import { Test } from '../../../testing/test';
 
-describe('$arrayToObject', () => {
-  it('should return the correct object shape', () => {
-    const result = evaluate()({
+Test.new('$arrayToObject').build(({ test }) => {
+  test('should return the correct object shape')
+    .expression({
       $arrayToObject: [
         [
           ['a', 1],
           ['b', 2]
         ]
       ]
-    });
-    expectTypeOf(result).toEqualTypeOf<{ a: 1 } & { b: 2 }>();
-  });
+    })
+    .assert<{ a: 1 } & { b: 2 }>();
 });

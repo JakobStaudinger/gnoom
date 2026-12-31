@@ -1,9 +1,7 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
+import { Test } from '../../../testing/test';
 
-describe('$reverseArray', () => {
-  it('should not leak Const from array elements', () => {
-    const result = evaluate()({ $reverseArray: [['a', 'b']] });
-    expectTypeOf(result).toEqualTypeOf<('a' | 'b')[]>();
-  });
+Test.new('$reverseArray').build(({ test }) => {
+  test('should not leak Const from array elements')
+    .expression({ $reverseArray: [['a', 'b']] })
+    .assert<('a' | 'b')[]>();
 });

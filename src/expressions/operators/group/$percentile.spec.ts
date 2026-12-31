@@ -1,23 +1,17 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
-import { InitialState } from '../../../types/aggregate-state';
+import { Test } from '../../../testing/test';
 
-describe('$percentile', () => {
-  interface Input {
-    array: number[];
-  }
+Test.new('$percentile')
+  .withSchema<{ array: number[] }>([{ array: [1, 2, 10] }])
+  .build(({ test }) => {
+    test('should evaluate to a number when passing in a property')
+      .expression({
+        $percentile: { input: '$array', p: [0.25], method: 'approximate' }
+      })
+      .assert<number[]>([1]);
 
-  it('should evaluate to a number when passing in a property', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $percentile: { input: '$array', p: [99], method: 'approximate' }
-    });
-    expectTypeOf(result).toEqualTypeOf<number[]>();
+    test('should evaluate to a number when passing in a constant')
+      .expression({
+        $percentile: { input: [1, 2, 3], p: [0.6], method: 'approximate' }
+      })
+      .assert<number[]>([2]);
   });
-
-  it('should evaluate to a number when passing in a constant', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $percentile: { input: [1, 2, 3], p: [99], method: 'approximate' }
-    });
-    expectTypeOf(result).toEqualTypeOf<number[]>();
-  });
-});

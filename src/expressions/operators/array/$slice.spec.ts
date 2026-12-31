@@ -1,9 +1,7 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
+import { Test } from '../../../testing/test';
 
-describe('$slice', () => {
-  it('should not leak Const from array elements', () => {
-    const result = evaluate()({ $slice: [['a', 'b'], 1] });
-    expectTypeOf(result).toEqualTypeOf<('a' | 'b')[]>();
-  });
+Test.new('$slice').build(({ test }) => {
+  test('should not leak Const from array elements')
+    .expression({ $slice: [['a', 'b'], 1] })
+    .assert<('a' | 'b')[]>();
 });

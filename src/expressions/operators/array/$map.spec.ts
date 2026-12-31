@@ -1,21 +1,13 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
-import { InitialState } from '../../../types/aggregate-state';
+import { Test } from '../../../testing/test';
 
-describe('$map', () => {
-  type Input = { tags: string[] };
+Test.new('$map')
+  .withSchema<{ tags: string[] }>([{ tags: ['1', 'two'] }])
+  .build(({ test }) => {
+    test('should not leak Const from scalar results')
+      .expression({ $map: { input: '$tags', in: 'z' } })
+      .assert<'z'[]>(['z', 'z']);
 
-  it('should not leak Const from scalar results', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $map: { input: '$tags', in: 'z' }
-    });
-    expectTypeOf(result).toEqualTypeOf<'z'[]>();
+    test('should not leak Const from object results')
+      .expression({ $map: { input: '$tags', in: { x: 1 } } })
+      .assert<{ x: 1 }[]>([{ x: 1 }, { x: 1 }]);
   });
-
-  it('should not leak Const from object results', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $map: { input: '$tags', in: { x: 1 } }
-    });
-    expectTypeOf(result).toEqualTypeOf<{ x: 1 }[]>();
-  });
-});

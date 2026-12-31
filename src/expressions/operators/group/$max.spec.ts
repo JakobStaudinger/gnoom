@@ -1,66 +1,38 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
-import { InitialState } from '../../../types/aggregate-state';
 import { ObjectId, Timestamp, UUID } from 'mongodb';
+import { Test } from '../../../testing/test';
 
-describe('$max', () => {
-  interface Input {
-    array: number[];
-  }
+Test.new('$max')
+  .withSchema<{ array: number[] }>([{ array: [4, 2, 10] }])
+  .build(({ test }) => {
+    test('should evaluate to a number when passing in a property')
+      .expression({ $max: '$array' })
+      .assert<number>(10);
 
-  it('should evaluate to a number when passing in a property', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $max: '$array'
-    });
-    expectTypeOf(result).toEqualTypeOf<number>();
+    test('should evaluate to a number when passing in a constant')
+      .expression({ $max: [1, 2, 3] })
+      .assert<number>(3);
+
+    test('should evaluate to a boolean when passing in a constant')
+      .expression({ $max: [true, true] })
+      .assert<boolean>(true);
+
+    test('should evaluate to a string when passing in a constant')
+      .expression({ $max: ['what', 'is', 'max'] })
+      .assert<string>('what');
+
+    test('should evaluate to a Date')
+      .expression({ $max: [new Date(), new Date()] })
+      .assert<Date>(expect.any(Date));
+
+    test('should evaluate to a Timestamp')
+      .expression({ $max: [new Timestamp(0n), new Timestamp(1n)] })
+      .assert<Timestamp>(new Timestamp(1n));
+
+    test('should evaluate to an ObjectId')
+      .expression({ $max: [new ObjectId(), new ObjectId()] })
+      .assert<ObjectId>(expect.any(ObjectId));
+
+    test('should evaluate to a UUID')
+      .expression({ $max: [new UUID(), new UUID()] })
+      .assert<UUID>(expect.any(UUID));
   });
-
-  it('should evaluate to a number when passing in a constant', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $max: [1, 2, 3]
-    });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
-
-  it('should evaluate to a boolean when passing in a constant', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $max: [true, true]
-    });
-    expectTypeOf(result).toEqualTypeOf<boolean>();
-  });
-
-  it('should evaluate to a string when passing in a constant', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $max: ['what', 'is', 'max']
-    });
-    expectTypeOf(result).toEqualTypeOf<string>();
-  });
-
-  it('should evaluate to a Date', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $max: [new Date(), new Date()]
-    });
-    expectTypeOf(result).toEqualTypeOf<Date>();
-  });
-
-  it('should evaluate to a Timestamp', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $max: [new Timestamp(0n), new Timestamp(1n)]
-    });
-    expectTypeOf(result).toEqualTypeOf<Timestamp>();
-  });
-
-  it('should evaluate to an ObjectId', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $max: [new ObjectId(), new ObjectId()]
-    });
-    expectTypeOf(result).toEqualTypeOf<ObjectId>();
-  });
-
-  it('should evaluate to a UUID', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $max: [new UUID(), new UUID()]
-    });
-    expectTypeOf(result).toEqualTypeOf<UUID>();
-  });
-});

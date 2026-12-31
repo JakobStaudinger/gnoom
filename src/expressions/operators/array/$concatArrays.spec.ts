@@ -1,14 +1,9 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
-import { InitialState } from '../../../types/aggregate-state';
+import { Test } from '../../../testing/test';
 
-describe('$concatArrays', () => {
-  type Input = { numbers: number[] };
-
-  it('should not leak Const from array elements', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $concatArrays: ['$numbers', ['a']]
-    });
-    expectTypeOf(result).toEqualTypeOf<(number | 'a')[]>();
+Test.new('$concatArrays')
+  .withSchema<{ numbers: number[] }>()
+  .build(({ test }) => {
+    test('should not leak Const from array elements')
+      .expression({ $concatArrays: ['$numbers', ['a']] })
+      .assert<(number | 'a')[]>();
   });
-});

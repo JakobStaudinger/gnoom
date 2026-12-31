@@ -1,9 +1,7 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
+import { Test } from '../../../testing/test';
 
-describe('$objectToArray', () => {
-  it('should not expose the Const marker as a key', () => {
-    const result = evaluate()({ $objectToArray: { a: 1 } });
-    expectTypeOf(result).toEqualTypeOf<['a', 1]>();
-  });
+Test.new('$objectToArray').build(({ test }) => {
+  test('should not expose the Const marker as a key')
+    .expression({ $objectToArray: { a: 1 } })
+    .assert<['a', 1]>();
 });

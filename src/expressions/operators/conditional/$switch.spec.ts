@@ -1,25 +1,21 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
+import { Test } from '../../../testing/test';
 
-describe('$switch', () => {
-  it('should not leak Const from scalar branches', () => {
-    const result = evaluate()({
+Test.new('$switch').build(({ test }) => {
+  test('should not leak Const from scalar branches')
+    .expression({
       $switch: { branches: [{ case: true, then: 'a' }], default: 'b' }
-    });
-    expectTypeOf(result).toEqualTypeOf<'a' | 'b'>();
-  });
+    })
+    .assert<'a' | 'b'>();
 
-  it('should not leak Const from object branches', () => {
-    const result = evaluate()({
+  test('should not leak Const from object branches')
+    .expression({
       $switch: { branches: [{ case: true, then: { x: 1 } }], default: { x: 2 } }
-    });
-    expectTypeOf(result).toEqualTypeOf<{ x: 1 } | { x: 2 }>();
-  });
+    })
+    .assert<{ x: 1 } | { x: 2 }>();
 
-  it('should preserve a null default', () => {
-    const result = evaluate()({
+  test('should preserve a null default')
+    .expression({
       $switch: { branches: [{ case: true, then: 'a' }], default: null }
-    });
-    expectTypeOf(result).toEqualTypeOf<'a' | null>();
-  });
+    })
+    .assert<'a' | null>();
 });

@@ -1,73 +1,47 @@
-import { expectTypeOf } from 'expect-type';
 import { ObjectId } from 'mongodb';
-import { evaluate } from '../../../testing/evaluate';
-import { InitialState } from '../../../types/aggregate-state';
+import { Test } from '../../../testing/test';
 
-describe('$ifNull', () => {
-  interface Input {
+Test.new('$ifNull')
+  .withSchema<{
     number: number | null | undefined;
     string: string | null | undefined;
     boolean: boolean | null | undefined;
     alwaysThere: string;
     date: Date | null;
     objectId: ObjectId | null;
-  }
+  }>()
+  .build(({ test }) => {
+    test('should evaluate to the union of all options')
+      .expression({ $ifNull: ['$number', '$string', '$boolean'] })
+      .assert<number | string | boolean | null | undefined>();
 
-  it('should evaluate to the union of all options', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $ifNull: ['$number', '$string', '$boolean']
-    });
-    expectTypeOf(result).toEqualTypeOf<
-      number | string | boolean | null | undefined
-    >();
-  });
+    test('should determine nullability only based on the last argument')
+      .expression({
+        $ifNull: ['$number', '$string', '$boolean', '$alwaysThere']
+      })
+      .assert<number | string | boolean>();
 
-  it('should determine nullability only based on the last argument', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $ifNull: ['$number', '$string', '$boolean', '$alwaysThere']
-    });
-    expectTypeOf(result).toEqualTypeOf<number | string | boolean>();
-  });
+    test('should be nullable if the last argument is a null constant')
+      .expression({ $ifNull: ['$number', null] })
+      .assert<number | null>();
 
-  it('should be nullable if the last argument is a null constant', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $ifNull: ['$number', null]
-    });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
-  });
+    test('should not leak Const from object fallbacks')
+      .expression({ $ifNull: ['$string', { x: 1 }] })
+      .assert<string | { x: 1 }>();
 
-  it('should not leak Const from object fallbacks', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $ifNull: ['$string', { x: 1 }]
-    });
-    expectTypeOf(result).toEqualTypeOf<string | { x: 1 }>();
-  });
+    test('should not leak Const from array fallbacks')
+      .expression({ $ifNull: ['$string', ['a']] })
+      .assert<string | ['a']>();
 
-  it('should not leak Const from array fallbacks', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $ifNull: ['$string', ['a']]
-    });
-    expectTypeOf(result).toEqualTypeOf<string | ['a']>();
-  });
+    test('should not leak Const from nested operators')
+      .expression({ $ifNull: ['$number', { $cond: [true, 'a', 'b'] }] })
+      .assert<number | 'a' | 'b'>();
 
-  it('should not leak Const from nested operators', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $ifNull: ['$number', { $cond: [true, 'a', 'b'] }]
-    });
-    expectTypeOf(result).toEqualTypeOf<number | 'a' | 'b'>();
-  });
+    test('should not expand Date fallbacks')
+      .expression({ $ifNull: ['$date', new Date()] })
+      .assert<Date>();
 
-  it('should not expand Date fallbacks', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $ifNull: ['$date', new Date()]
-    });
-    expectTypeOf(result).toEqualTypeOf<Date>();
+    test('should not expand ObjectId fallbacks')
+      .expression({ $ifNull: ['$objectId', new ObjectId()] })
+      .assert<ObjectId>();
   });
-
-  it('should not expand ObjectId fallbacks', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $ifNull: ['$objectId', new ObjectId()]
-    });
-    expectTypeOf(result).toEqualTypeOf<ObjectId>();
-  });
-});

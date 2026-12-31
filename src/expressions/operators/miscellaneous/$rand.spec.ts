@@ -1,22 +1,21 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
+import { Test } from '../../../testing/test';
 import { GnoomError } from '../../../types/error';
 
-describe('$rand', () => {
-  it('should take no arguments', () => {
-    const result = evaluate()({ n: { $rand: {} } });
-    expectTypeOf(result).toEqualTypeOf<{ n: number }>();
-  });
+Test.new('$rand')
+  .withSchema([{}])
+  .build(({ test }) => {
+    test('should take no arguments')
+      .expression({ n: { $rand: {} } })
+      .assert<{ n: number }>({ n: expect.any(Number) });
 
-  it('should not accept [] as its argument', () => {
-    const result = evaluate()({ n: { $rand: [] } });
-    expectTypeOf(result).toEqualTypeOf<{
-      n: GnoomError<{
-        message: 'Invalid arguments passed to operator "$rand"';
-        name: '$rand';
-        signature: () => number;
-        arguments: unknown;
-      }>;
-    }>();
+    test('should not accept [] as its argument')
+      .expression({ n: { $rand: [] } })
+      .assert<{
+        n: GnoomError<{
+          message: 'Invalid arguments passed to operator "$rand"';
+          name: '$rand';
+          signature: () => number;
+          arguments: unknown;
+        }>;
+      }>();
   });
-});

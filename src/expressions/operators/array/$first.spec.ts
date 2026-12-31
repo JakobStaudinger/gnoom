@@ -1,32 +1,24 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
-import { InitialState } from '../../../types/aggregate-state';
+import { Test } from '../../../testing/test';
 
-describe('$first', () => {
-  type Input = {
+Test.new('$first')
+  .withSchema<{
     array: number[];
     tuple: [string, boolean, number];
-  };
+  }>([{ array: [1, 2, 3], tuple: ['hi', true, 1] }])
+  .build(({ test }) => {
+    test('should return the first element of an array')
+      .expression({ $first: '$array' })
+      .assert<number>(1);
 
-  it('should return the first element of an array', () => {
-    const result = evaluate<InitialState<Input>>()({ $first: '$array' });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
+    test('should work with tuple types')
+      .expression({ $first: '$tuple' })
+      .assert<string>('hi');
 
-  it('should work with tuple types', () => {
-    const result = evaluate<InitialState<Input>>()({ $first: '$tuple' });
-    expectTypeOf(result).toEqualTypeOf<string>();
-  });
+    test('should work with constants')
+      .expression({ $first: { $literal: [1, 2, 3] } })
+      .assert<1>();
 
-  it('should work with constants', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $first: { $literal: [1, 2, 3] }
-    });
-    expectTypeOf(result).toEqualTypeOf<1>();
+    test('should not leak Const from array elements')
+      .expression({ $first: [['a', 'b']] })
+      .assert<'a'>();
   });
-
-  it('should not leak Const from array elements', () => {
-    const result = evaluate()({ $first: [['a', 'b']] });
-    expectTypeOf(result).toEqualTypeOf<'a'>();
-  });
-});

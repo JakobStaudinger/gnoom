@@ -1,14 +1,11 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
+import { Test } from '../../../testing/test';
 
-describe('$arrayElemAt', () => {
-  it('should not leak Const from scalar elements', () => {
-    const result = evaluate()({ $arrayElemAt: [['a', 'b'], 0] });
-    expectTypeOf(result).toEqualTypeOf<'a' | 'b'>();
-  });
+Test.new('$arrayElemAt').build(({ test }) => {
+  test('should not leak Const from scalar elements')
+    .expression({ $arrayElemAt: [['a', 'b'], 0] })
+    .assert<'a' | 'b'>();
 
-  it('should not leak Const from object elements', () => {
-    const result = evaluate()({ $arrayElemAt: [[{ x: 1 }], 0] });
-    expectTypeOf(result).toEqualTypeOf<{ x: 1 }>();
-  });
+  test('should not leak Const from object elements')
+    .expression({ $arrayElemAt: [[{ x: 1 }], 0] })
+    .assert<{ x: 1 }>();
 });

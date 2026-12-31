@@ -1,39 +1,25 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
-import { InitialState } from '../../../types/aggregate-state';
+import { Test } from '../../../testing/test';
 
-describe('$divide', () => {
-  interface Input {
+Test.new('$divide')
+  .withSchema<{
     number: number;
     optional?: number;
     nullable: number | null;
-    date: Date;
-    nullableDate: Date | null;
-  }
+  }>([{ number: 10, nullable: null }])
+  .build(({ test }) => {
+    test('should return a number')
+      .expression({ $divide: ['$number', 2] })
+      .assert<number>(5);
 
-  it('should return a number', () => {
-    const result = evaluate<InitialState<Input>>()({ $divide: ['$number', 2] });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
+    test('should include null if the first argument is nullable')
+      .expression({ $divide: ['$nullable', 2] })
+      .assert<number | null>(null);
 
-  it('should include null if the first argument is nullable', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $divide: ['$nullable', 2]
-    });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
-  });
+    test('should include null if the second argument is optional')
+      .expression({ $divide: ['$number', '$optional'] })
+      .assert<number | null>(null);
 
-  it('should include null if the second argument is optional', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $divide: ['$number', '$optional']
-    });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
+    test('should return only null if any argument is null')
+      .expression({ $divide: ['$nullable', null] })
+      .assert<null>(null);
   });
-
-  it('should return only null if any argument is null', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $divide: ['$nullable', null]
-    });
-    expectTypeOf(result).toEqualTypeOf<null>();
-  });
-});

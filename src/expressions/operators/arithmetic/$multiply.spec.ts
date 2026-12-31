@@ -1,55 +1,33 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
-import { InitialState } from '../../../types/aggregate-state';
+import { Test } from '../../../testing/test';
 
-describe('$multiply', () => {
-  interface Input {
+Test.new('$multiply')
+  .withSchema<{
     number: number;
     optional?: number;
     nullable: number | null;
-    date: Date;
-    nullableDate: Date | null;
-  }
+  }>([{ number: 10, nullable: null }])
+  .build(({ test }) => {
+    test('should return a number')
+      .expression({ $multiply: ['$number', 2] })
+      .assert<number>(20);
 
-  it('should return a number', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $multiply: ['$number', 2]
-    });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
+    test('should include null if the first argument is nullable')
+      .expression({ $multiply: ['$nullable', 2] })
+      .assert<number | null>(null);
 
-  it('should include null if the first argument is nullable', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $multiply: ['$nullable', 2]
-    });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
-  });
+    test('should include null if the second argument is optional')
+      .expression({ $multiply: ['$number', '$optional'] })
+      .assert<number | null>(null);
 
-  it('should include null if the second argument is optional', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $multiply: ['$number', '$optional']
-    });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
-  });
+    test('should return only null if any argument is null')
+      .expression({ $multiply: ['$nullable', null] })
+      .assert<null>(null);
 
-  it('should return only null if any argument is null', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $multiply: ['$nullable', null]
-    });
-    expectTypeOf(result).toEqualTypeOf<null>();
-  });
+    test('should include null if a later argument is nullable')
+      .expression({ $multiply: ['$number', 2, '$nullable'] })
+      .assert<number | null>(null);
 
-  it('should include null if a later argument is nullable', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $multiply: ['$number', 2, '$nullable']
-    });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
+    test('should return only null if a later argument is null')
+      .expression({ $multiply: ['$number', 2, null] })
+      .assert<null>(null);
   });
-
-  it('should return only null if a later argument is null', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $multiply: ['$number', 2, null]
-    });
-    expectTypeOf(result).toEqualTypeOf<null>();
-  });
-});

@@ -1,58 +1,52 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
-import { InitialState } from '../../../types/aggregate-state';
+import { Test } from '../../../testing/test';
 
-describe('$add', () => {
-  interface Input {
+Test.new('$add')
+  .withSchema<{
     number: number;
     optional?: number;
     nullable: number | null;
     date: Date;
     nullableDate: Date | null;
     whatever: Date | number;
-  }
+  }>([
+    {
+      number: 10,
+      nullable: null,
+      date: new Date('1970-01-01'),
+      nullableDate: null,
+      whatever: 10
+    }
+  ])
+  .build(({ test }) => {
+    test('should return a number')
+      .expression({ $add: ['$number', 2, 3] })
+      .assert<number>(15);
 
-  it('should return a number', () => {
-    const result = evaluate<InitialState<Input>>()({ $add: ['$number', 2, 3] });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
+    test('should return a date')
+      .expression({ $add: ['$date', 2] })
+      .assert<Date>(new Date('1970-01-01T00:00:00.002Z'));
 
-  it('should return a date', () => {
-    const result = evaluate<InitialState<Input>>()({ $add: ['$date', 2] });
-    expectTypeOf(result).toEqualTypeOf<Date>();
-  });
+    test('should include null for nullable numbers')
+      .expression({ $add: ['$nullable', 2] })
+      .assert<number | null>(null);
 
-  it('should include null for nullable numbers', () => {
-    const result = evaluate<InitialState<Input>>()({ $add: ['$nullable', 2] });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
-  });
+    test('should include null for nullable dates')
+      .expression({ $add: ['$nullableDate', 2] })
+      .assert<Date | null>(null);
 
-  it('should include null for nullable dates', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $add: ['$nullableDate', 2]
-    });
-    expectTypeOf(result).toEqualTypeOf<Date | null>();
-  });
+    test('should include null if a later argument is optional')
+      .expression({ $add: ['$date', 2, '$optional'] })
+      .assert<Date | null>(null);
 
-  it('should include null if a later argument is optional', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $add: ['$date', 2, '$optional']
-    });
-    expectTypeOf(result).toEqualTypeOf<Date | null>();
-  });
+    test('should return only null if any argument is null')
+      .expression({ $add: ['$date', null] })
+      .assert<null>(null);
 
-  it('should return only null if any argument is null', () => {
-    const result = evaluate<InitialState<Input>>()({ $add: ['$date', null] });
-    expectTypeOf(result).toEqualTypeOf<null>();
-  });
+    test('should return only null if the first argument is null')
+      .expression({ $add: [null, 2] })
+      .assert<null>(null);
 
-  it('should return only null if the first argument is null', () => {
-    const result = evaluate<InitialState<Input>>()({ $add: [null, 2] });
-    expectTypeOf(result).toEqualTypeOf<null>();
+    test('should return Date | number if the first argument can be either')
+      .expression({ $add: ['$whatever', 2] })
+      .assert<Date | number>(12);
   });
-
-  it('should return Date | number if the first argument can be either', () => {
-    const result = evaluate<InitialState<Input>>()({ $add: ['$whatever', 2] });
-    expectTypeOf(result).toEqualTypeOf<Date | number>();
-  });
-});

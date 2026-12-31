@@ -1,42 +1,34 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
-import { InitialState } from '../../../types/aggregate-state';
+import { Test } from '../../../testing/test';
 
-describe('$abs', () => {
-  interface Input {
+Test.new('$abs')
+  .withSchema<{
     number: number;
     optional?: number;
     nullable: number | null;
     maybe?: number | null | undefined;
-  }
+  }>([{ number: 10, nullable: null }])
+  .build(({ test }) => {
+    test('should return a number')
+      .expression({ $abs: '$number' })
+      .assert<number>(10);
 
-  it('should return a number', () => {
-    const result = evaluate<InitialState<Input>>()({ $abs: '$number' });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
+    test('should return a number for a constant input')
+      .expression({ $abs: -42 })
+      .assert<number>(42);
 
-  it('should return a number for a constant input', () => {
-    const result = evaluate<InitialState<Input>>()({ $abs: -42 });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
+    test('should include null in the output for nullable input')
+      .expression({ $abs: '$nullable' })
+      .assert<number | null>(null);
 
-  it('should include null in the output for nullable input', () => {
-    const result = evaluate<InitialState<Input>>()({ $abs: '$nullable' });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
-  });
+    test('should return only null if the input can only ever be null')
+      .expression({ $abs: null })
+      .assert<null>(null);
 
-  it('should return only null if the input can only ever be null', () => {
-    const result = evaluate<InitialState<Input>>()({ $abs: null });
-    expectTypeOf(result).toEqualTypeOf<null>();
-  });
+    test('should never return undefined')
+      .expression({ $abs: '$optional' })
+      .assert<number | null>(null);
 
-  it('should never return undefined', () => {
-    const result = evaluate<InitialState<Input>>()({ $abs: '$optional' });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
+    test('should return only null if the input can only ever be undefined')
+      .expression({ $abs: undefined })
+      .assert<null>(null);
   });
-
-  it('should return only null if the input can only ever be undefined', () => {
-    const result = evaluate<InitialState<Input>>()({ $abs: undefined });
-    expectTypeOf(result).toEqualTypeOf<null>();
-  });
-});

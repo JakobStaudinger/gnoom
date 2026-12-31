@@ -1,54 +1,54 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
-import { InitialState } from '../../../types/aggregate-state';
+import { Test } from '../../../testing/test';
 
-describe('$trunc', () => {
-  interface Input {
+Test.new('$trunc')
+  .withSchema<{
     number: number;
+    places: number;
     optional?: number;
     nullable: number | null;
     date: Date;
     nullableDate: Date | null;
-  }
+  }>([
+    {
+      number: 1.2345678,
+      places: 3,
+      nullable: null,
+      date: new Date('1970-01-01'),
+      nullableDate: null
+    }
+  ])
+  .build(({ test }) => {
+    test('should return a number')
+      .expression({ $trunc: ['$number', 2] })
+      .assert<number>(1.23);
 
-  it('should return a number', () => {
-    const result = evaluate<InitialState<Input>>()({ $trunc: ['$number', 2] });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
+    test(
+      'should allow dynamically specifying the amount of places to truncate to'
+    )
+      .expression({ $trunc: ['$number', '$places'] })
+      .assert<number>(1.234);
 
-  it('should include null if the first argument is nullable', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $trunc: ['$nullable', 2]
-    });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
-  });
+    test('should include null if the first argument is nullable')
+      .expression({ $trunc: ['$nullable', 2] })
+      .assert<number | null>(null);
 
-  it('should include null if the second argument is optional', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $trunc: ['$number', '$optional']
-    });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
-  });
+    test('should include null if the second argument is optional')
+      .expression({ $trunc: ['$number', '$optional'] })
+      .assert<number | null>(null);
 
-  it('should return only null if any argument is null', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $trunc: ['$nullable', null]
-    });
-    expectTypeOf(result).toEqualTypeOf<null>();
-  });
+    test('should return only null if any argument is null')
+      .expression({ $trunc: ['$nullable', null] })
+      .assert<null>(null);
 
-  it('should not require the second argument', () => {
-    const result = evaluate<InitialState<Input>>()({ $trunc: ['$number'] });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
+    test('should not require the second argument')
+      .expression({ $trunc: ['$number'] })
+      .assert<number>(1);
 
-  it('should include null for nullable input without a second argument', () => {
-    const result = evaluate<InitialState<Input>>()({ $trunc: ['$nullable'] });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
-  });
+    test('should include null for nullable input without a second argument')
+      .expression({ $trunc: ['$nullable'] })
+      .assert<number | null>(null);
 
-  it('should accept a single argument without an array', () => {
-    const result = evaluate<InitialState<Input>>()({ $trunc: '$nullable' });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
+    test('should accept a single argument without an array')
+      .expression({ $trunc: '$nullable' })
+      .assert<number | null>(null);
   });
-});

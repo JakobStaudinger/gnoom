@@ -1,38 +1,29 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
-import { InitialState } from '../../../types/aggregate-state';
+import { Test } from '../../../testing/test';
 
-describe('$floor', () => {
-  interface Input {
+Test.new('$floor')
+  .withSchema<{
     number: number;
     optional?: number;
     nullable: number | null;
-    date: Date;
-    nullableDate: Date | null;
-  }
+  }>([{ number: 2.3, nullable: null }])
+  .build(({ test }) => {
+    test('should return a number')
+      .expression({ $floor: '$number' })
+      .assert<number>(2);
 
-  it('should return a number', () => {
-    const result = evaluate<InitialState<Input>>()({ $floor: '$number' });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
+    test('should return a number for a constant input')
+      .expression({ $floor: 2.5 })
+      .assert<number>(2);
 
-  it('should return a number for a constant input', () => {
-    const result = evaluate<InitialState<Input>>()({ $floor: 2.5 });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
+    test('should include null for nullable input')
+      .expression({ $floor: '$nullable' })
+      .assert<number | null>(null);
 
-  it('should include null for nullable input', () => {
-    const result = evaluate<InitialState<Input>>()({ $floor: '$nullable' });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
-  });
+    test('should include null for optional input')
+      .expression({ $floor: '$optional' })
+      .assert<number | null>(null);
 
-  it('should include null for optional input', () => {
-    const result = evaluate<InitialState<Input>>()({ $floor: '$optional' });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
+    test('should return only null for null')
+      .expression({ $floor: null })
+      .assert<null>(null);
   });
-
-  it('should return only null for null', () => {
-    const result = evaluate<InitialState<Input>>()({ $floor: null });
-    expectTypeOf(result).toEqualTypeOf<null>();
-  });
-});

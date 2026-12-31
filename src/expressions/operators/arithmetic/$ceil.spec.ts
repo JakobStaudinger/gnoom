@@ -1,38 +1,29 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
-import { InitialState } from '../../../types/aggregate-state';
+import { Test } from '../../../testing/test';
 
-describe('$ceil', () => {
-  interface Input {
+Test.new('$ceil')
+  .withSchema<{
     number: number;
     optional?: number;
     nullable: number | null;
-    date: Date;
-    nullableDate: Date | null;
-  }
+  }>([{ number: 2.3, nullable: null }])
+  .build(({ test }) => {
+    test('should return a number')
+      .expression({ $ceil: '$number' })
+      .assert<number>(3);
 
-  it('should return a number', () => {
-    const result = evaluate<InitialState<Input>>()({ $ceil: '$number' });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
+    test('should return a number for a constant input')
+      .expression({ $ceil: 2.5 })
+      .assert<number>(3);
 
-  it('should return a number for a constant input', () => {
-    const result = evaluate<InitialState<Input>>()({ $ceil: 2.5 });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
+    test('should include null for nullable input')
+      .expression({ $ceil: '$nullable' })
+      .assert<number | null>(null);
 
-  it('should include null for nullable input', () => {
-    const result = evaluate<InitialState<Input>>()({ $ceil: '$nullable' });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
-  });
+    test('should include null for optional input')
+      .expression({ $ceil: '$optional' })
+      .assert<number | null>(null);
 
-  it('should include null for optional input', () => {
-    const result = evaluate<InitialState<Input>>()({ $ceil: '$optional' });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
+    test('should return only null for null')
+      .expression({ $ceil: null })
+      .assert<null>(null);
   });
-
-  it('should return only null for null', () => {
-    const result = evaluate<InitialState<Input>>()({ $ceil: null });
-    expectTypeOf(result).toEqualTypeOf<null>();
-  });
-});

@@ -1,75 +1,56 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
-import { InitialState } from '../../../types/aggregate-state';
+import { Test } from '../../../testing/test';
 
-describe('$subtract', () => {
-  interface Input {
+Test.new('$subtract')
+  .withSchema<{
     number: number;
     optional?: number;
     nullable: number | null;
     date: Date;
     nullableDate: Date | null;
     whatever: Date | number;
-  }
+  }>([
+    {
+      number: 10,
+      date: new Date('1970-01-01'),
+      nullable: null,
+      nullableDate: null,
+      whatever: 12
+    }
+  ])
+  .build(({ test }) => {
+    test('should return a number')
+      .expression({ $subtract: ['$number', 2] })
+      .assert<number>(8);
 
-  it('should return a number', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $subtract: ['$number', 2]
-    });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
+    test('should return a date when subtracting a number from a date')
+      .expression({ $subtract: ['$date', 2] })
+      .assert<Date>(new Date('1969-12-31T23:59:59.998Z'));
 
-  it('should return a date when subtracting a number from a date', () => {
-    const result = evaluate<InitialState<Input>>()({ $subtract: ['$date', 2] });
-    expectTypeOf(result).toEqualTypeOf<Date>();
-  });
+    test('should return a number when subtracting dates')
+      .expression({ $subtract: ['$date', '$date'] })
+      .assert<number>(0);
 
-  it('should return a number when subtracting dates', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $subtract: ['$date', '$date']
-    });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
+    test('should include null for nullable numbers')
+      .expression({ $subtract: ['$number', '$optional'] })
+      .assert<number | null>(null);
 
-  it('should include null for nullable numbers', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $subtract: ['$number', '$optional']
-    });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
-  });
+    test('should include null for a nullable date minus a number')
+      .expression({ $subtract: ['$nullableDate', 2] })
+      .assert<Date | null>(null);
 
-  it('should include null for a nullable date minus a number', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $subtract: ['$nullableDate', 2]
-    });
-    expectTypeOf(result).toEqualTypeOf<Date | null>();
-  });
+    test('should include null when subtracting nullable dates')
+      .expression({ $subtract: ['$date', '$nullableDate'] })
+      .assert<number | null>(null);
 
-  it('should include null when subtracting nullable dates', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $subtract: ['$date', '$nullableDate']
-    });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
-  });
+    test('should return only null if any argument is null')
+      .expression({ $subtract: ['$date', null] })
+      .assert<null>(null);
 
-  it('should return only null if any argument is null', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $subtract: ['$date', null]
-    });
-    expectTypeOf(result).toEqualTypeOf<null>();
-  });
+    test('should return only null if the first argument is null')
+      .expression({ $subtract: [null, '$date'] })
+      .assert<null>(null);
 
-  it('should return only null if the first argument is null', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $subtract: [null, '$date']
-    });
-    expectTypeOf(result).toEqualTypeOf<null>();
+    test('should return Date | number for a mixed input type')
+      .expression({ $subtract: ['$whatever', 2] })
+      .assert<Date | number>(10);
   });
-
-  it('should return Date | number for a mixed input type', () => {
-    const result = evaluate<InitialState<Input>>()({
-      $subtract: ['$whatever', 2]
-    });
-    expectTypeOf(result).toEqualTypeOf<Date | number>();
-  });
-});

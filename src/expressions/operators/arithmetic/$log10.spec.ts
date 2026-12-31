@@ -1,38 +1,29 @@
-import { expectTypeOf } from 'expect-type';
-import { evaluate } from '../../../testing/evaluate';
-import { InitialState } from '../../../types/aggregate-state';
+import { Test } from '../../../testing/test';
 
-describe('$log10', () => {
-  interface Input {
+Test.new('$log10')
+  .withSchema<{
     number: number;
     optional?: number;
     nullable: number | null;
-    date: Date;
-    nullableDate: Date | null;
-  }
+  }>([{ number: 10, nullable: null }])
+  .build(({ test }) => {
+    test('should return a number')
+      .expression({ $log10: '$number' })
+      .assert<number>(Math.log10(10));
 
-  it('should return a number', () => {
-    const result = evaluate<InitialState<Input>>()({ $log10: '$number' });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
+    test('should return a number for a constant input')
+      .expression({ $log10: 2.5 })
+      .assert<number>(Math.log10(2.5));
 
-  it('should return a number for a constant input', () => {
-    const result = evaluate<InitialState<Input>>()({ $log10: 2.5 });
-    expectTypeOf(result).toEqualTypeOf<number>();
-  });
+    test('should include null for nullable input')
+      .expression({ $log10: '$nullable' })
+      .assert<number | null>(null);
 
-  it('should include null for nullable input', () => {
-    const result = evaluate<InitialState<Input>>()({ $log10: '$nullable' });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
-  });
+    test('should include null for optional input')
+      .expression({ $log10: '$optional' })
+      .assert<number | null>(null);
 
-  it('should include null for optional input', () => {
-    const result = evaluate<InitialState<Input>>()({ $log10: '$optional' });
-    expectTypeOf(result).toEqualTypeOf<number | null>();
+    test('should return only null for null')
+      .expression({ $log10: null })
+      .assert<null>(null);
   });
-
-  it('should return only null for null', () => {
-    const result = evaluate<InitialState<Input>>()({ $log10: null });
-    expectTypeOf(result).toEqualTypeOf<null>();
-  });
-});

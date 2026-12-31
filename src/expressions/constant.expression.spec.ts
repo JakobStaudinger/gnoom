@@ -1,72 +1,40 @@
-import { expectTypeOf } from 'expect-type';
 import { ObjectId, Timestamp, UUID } from 'mongodb';
-import { evaluate } from '../testing/evaluate';
+import { Test } from '../testing/test';
 
-describe('Constant expressions', () => {
-  it('should accept a number', () => {
-    const expression = evaluate()(42);
+Test.new('Constant expressions').build(({ withData, test }) => {
+  withData([{}]);
 
-    expectTypeOf(expression).toBeNumber();
-  });
+  test('should work with numbers').expression(42).assert(42);
 
-  it('should accept a string', () => {
-    const expression = evaluate()('hello');
+  test('should work with strings').expression('hello').assert('hello');
 
-    expectTypeOf(expression).toBeString();
-  });
+  test('should work with booleans').expression(true).assert(true);
 
-  it('should accept a boolean', () => {
-    const expression = evaluate()(true);
+  const objectId = new ObjectId();
+  test('should work with ObjectIds').expression(objectId).assert(objectId);
 
-    expectTypeOf(expression).toBeBoolean();
-  });
+  const uuid = new UUID();
+  test('should work with UUIDs').expression(uuid).assert(uuid);
 
-  it('should accept an ObjectId', () => {
-    const expression = evaluate()(new ObjectId());
+  const date = new Date();
+  test('should work with Dates').expression(date).assert(date);
 
-    expectTypeOf(expression).toEqualTypeOf<ObjectId>();
-  });
+  const timestamp = new Timestamp(1n);
+  test('should work with Timestamps').expression(timestamp).assert(timestamp);
 
-  it('should accept a UUID', () => {
-    const expression = evaluate()(new UUID());
+  test('should work with arbitrary objects')
+    .expression({ hello: 'world' })
+    .assert<{ hello: 'world' }>({ hello: 'world' });
 
-    expectTypeOf(expression).toEqualTypeOf<UUID>();
-  });
+  test('should work with arrays')
+    .expression(['hello', 1, true])
+    .assert<['hello', 1, true]>(['hello', 1, true]);
 
-  it('should accept a Date', () => {
-    const expression = evaluate()(new Date());
+  test('should work with nested expressions')
+    .expression({ greeting: { $concat: ['hello', ' ', 'world'] } })
+    .assert<{ greeting: string }>({ greeting: 'hello world' });
 
-    expectTypeOf(expression).toEqualTypeOf<Date>();
-  });
-
-  it('should accept a Timestamp', () => {
-    const expression = evaluate()(new Timestamp(1n));
-
-    expectTypeOf(expression).toEqualTypeOf<Timestamp>();
-  });
-
-  it('should accept an arbitrary object', () => {
-    const expression = evaluate()({ hello: 'world' });
-
-    expectTypeOf(expression).toBeObject();
-  });
-
-  it('should accept an array', () => {
-    const expression = evaluate()(['hello', 1, true]);
-
-    expectTypeOf(expression).toBeArray();
-  });
-
-  it('should evaluate nested expressions', () => {
-    const expression = evaluate()({
-      greeting: { $concat: ['hello', ' ', ' world'] }
-    });
-
-    expectTypeOf(expression).toEqualTypeOf<{ greeting: string }>();
-  });
-
-  it('should not leak Const from operators nested in constants', () => {
-    const result = evaluate()({ k: { $cond: [true, { x: 1 }, { x: 2 }] } });
-    expectTypeOf(result).toEqualTypeOf<{ k: { x: 1 } | { x: 2 } }>();
-  });
+  test('should not leak Const')
+    .expression({ k: { $cond: [true, { x: 1 }, { x: 2 }] } })
+    .assert<{ k: { x: 1 } | { x: 2 } }>();
 });

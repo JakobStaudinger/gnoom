@@ -10,6 +10,10 @@ import { aggregate } from '../aggregate';
 import { AggregateState, InitialState } from '../types/aggregate-state';
 import { GnoomError } from '../types/error';
 import { DatabaseInstance } from './database-instance';
+import {
+  AggregateExpression,
+  EvaluateAggregateExpression
+} from '../expressions';
 
 interface TestData {
   schema: AggregateState;
@@ -18,25 +22,51 @@ interface TestData {
 interface CallbackData<S extends AggregateState> {
   withData(data: S['T'][]): void;
 
-  test(name: string): {
-    accumulator<const E extends AccumulatorExpression<S>>(
-      accumulator: E
-    ): AssertResult<EvaluateAccumulatorExpression<S, E>>;
-  };
+  test(name: string): TestCase<S>;
+  context(name: string): TestContext<S>;
+}
+
+interface TestCase<S extends AggregateState> {
+  before: Callback[];
+
+  withSchema<Schema extends object>(): TestCase<InitialState<Schema>>;
+
+  withData(data: S['T'][], options?: { clear: boolean }): this;
+
+  accumulator<const E extends AccumulatorExpression<S>>(
+    accumulator: E
+  ): AssertResult<EvaluateAccumulatorExpression<S, E>>;
+  expression<const E extends AggregateExpression<S>>(
+    expression: E
+  ): AssertResult<EvaluateAggregateExpression<S, E>>;
+}
+
+interface TestContext<S extends AggregateState> {
+  withSchema<Schema extends object>(): TestContext<InitialState<Schema>>;
+
+  build(callback: (data: CallbackData<S>) => void): void;
 }
 
 interface AssertResult<R> {
   assert<const T>(value?: T, ...errors: NoInfer<AssertValue<T, R>>): void;
   assertError<const E extends string>(
     message: E,
+    options?: {
+      runtime?:
+        | { check?: true; expect: { value: unknown } | { error: Error } }
+        | { check: false };
+    },
     ...errors: NoInfer<AssertError<E, R>>
   ): void;
 }
 
-type AssertValue<T, R> = MismatchArgs<
-  StrictEqualUsingTSInternalIdenticalToOperator<R, T>,
-  true
->;
+type AssertValue<T, R> =
+  MismatchArgs<
+    StrictEqualUsingTSInternalIdenticalToOperator<R, T>,
+    true
+  > extends []
+    ? []
+    : [GnoomError<{ message: 'Assertion failed'; expected: T; actual: R }>];
 
 type AssertError<E extends string, R> =
   R extends GnoomError<{ message: E }>
@@ -44,75 +74,162 @@ type AssertError<E extends string, R> =
     : [GnoomError<{ message: 'Error does not match'; expected: E; actual: R }>];
 
 export class Test<T extends TestData> {
-  private constructor(private name: string) {}
+  private context: TestContext<T['schema']>;
+  private database!: DatabaseInstance;
+
+  private constructor(name: string) {
+    this.context = testContext(() => this.database)(name);
+  }
 
   public static new<Input extends object>(name: string) {
     return new Test<TestData & { input: Input }>(name);
   }
 
   public withSchema<S extends object>(): Test<T & { schema: InitialState<S> }> {
-    return this;
+    return this as ReturnType<typeof this.withSchema<S>>;
   }
 
   public build(callback: (props: CallbackData<T['schema']>) => void) {
-    let database: DatabaseInstance;
-
-    describe(this.name, () => {
+    this.context.build((data) => {
       beforeAll(async () => {
-        database = await DatabaseInstance.new();
+        this.database = await DatabaseInstance.new();
       });
 
       beforeEach(async () => {
-        await database.drop();
+        await this.database.drop();
       });
 
-      callback({
-        withData: (data) => {
-          beforeEach(async () => {
-            await database.insertData({ testData: data });
-          });
-        },
-
-        test: (name) => {
-          return {
-            accumulator: (accumulator) =>
-              testCase(name, async () => {
-                const [doc] = await aggregate<T['schema']>()
-                  .$group({
-                    _id: null,
-                    accumulator
-                  })
-                  .execute(database.collection('testData'));
-
-                return doc?.accumulator;
-              })
-          };
-        }
-      });
+      callback(data);
 
       afterAll(async () => {
-        await database.close();
+        await this.database.close();
       });
     });
   }
 }
 
-function testCase<T>(
+type GetDatabase = () => DatabaseInstance;
+
+function testContext<S extends AggregateState>(
+  getDatabase: GetDatabase
+): (name: string) => TestContext<S> {
+  return (name) => ({
+    withSchema<Schema extends object>() {
+      return this as ReturnType<typeof this.withSchema<Schema>>;
+    },
+    build: (callback) => {
+      describe(name, () => {
+        callback({
+          withData: (data) => {
+            beforeEach(async () => {
+              await getDatabase().insertData({ testData: data });
+            });
+          },
+
+          context: testContext(getDatabase),
+
+          test: testCase<S>(getDatabase)
+        });
+      });
+    }
+  });
+}
+
+function testCase<S extends AggregateState>(
+  getDatabase: GetDatabase
+): (name: string) => TestCase<S> {
+  return (name) => ({
+    before: [] as Callback[],
+
+    withSchema<Schema extends object>() {
+      return this as ReturnType<typeof this.withSchema<Schema>>;
+    },
+
+    withData(data, options) {
+      this.before.push(async () => {
+        if (options?.clear !== false) {
+          await getDatabase().drop();
+        }
+
+        await getDatabase().insertData({ testData: data });
+      });
+
+      return this;
+    },
+
+    accumulator(accumulator) {
+      return assertion(name, this.before, async () => {
+        const [doc] = await aggregate<S>()
+          .$group({
+            _id: null,
+            accumulator
+          })
+          .execute(getDatabase().collection('testData'));
+
+        return doc?.accumulator;
+      });
+    },
+    expression(expression) {
+      return assertion(name, this.before, async () => {
+        const [doc] = await aggregate<S>()
+          .$replaceWith({ result: expression })
+          .execute(getDatabase().collection('testData'));
+
+        return doc?.result;
+      });
+    }
+  });
+}
+
+interface Callback {
+  (): void | Promise<void>;
+}
+
+function assertion<T>(
   name: string,
+  before: Callback[],
   implementation: () => Promise<T>
 ): AssertResult<unknown> {
   return {
     assert: (...args) => {
       it(name, async () => {
+        for (const fn of before) {
+          await fn();
+        }
+
         if (args.length > 0) {
           const result = await implementation();
           expect(result).toEqual(args[0]);
         }
       });
     },
-    assertError: () => {
+    assertError: (_message, options) => {
       it(name, async () => {
-        await expect(implementation).rejects.toThrow();
+        if (options?.runtime?.check === false) {
+          return;
+        }
+
+        for (const fn of before) {
+          await fn();
+        }
+
+        const expected =
+          options?.runtime?.expect != null && 'value' in options.runtime.expect
+            ? options.runtime.expect
+            : undefined;
+
+        if (expected) {
+          const result = await implementation();
+          expect(result).toEqual(expected.value);
+        } else {
+          const errors =
+            options?.runtime?.expect != null &&
+            'error' in options.runtime.expect
+              ? [options.runtime.expect.error]
+              : [];
+
+          await expect(implementation).rejects.toThrow(...errors);
+        }
       });
     }
   };

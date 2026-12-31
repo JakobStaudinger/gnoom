@@ -1,8 +1,7 @@
 import { Test } from '../testing/test';
 
 Test.new('$avg')
-  .withSchema<{ number: number }>()
-  .withData([
+  .withSchema<{ number: number }>([
     { number: 40 },
     { number: 41 },
     { number: 42 },

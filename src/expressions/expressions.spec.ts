@@ -10,8 +10,7 @@ Test.new('Expressions').build(({ context }) => {
         b: boolean;
         n: number;
       };
-    }>()
-    .withData([
+    }>([
       {
         n: 10,
         s: 'hello',
@@ -54,16 +53,14 @@ Test.new('Expressions').build(({ context }) => {
       number: number;
       array: number[];
       string: string;
-    }>()
-    .withData([{ number: 12, array: [1, 2, 3], string: 'hello' }])
+    }>([{ number: 12, array: [1, 2, 3], string: 'hello' }])
     .build(({ test }) => {
       test('should allow literals')
         .expression({ $sigmoid: { input: 12 } })
         .assert<number>();
 
       test('should not allow expressions even if the type is correct')
-        .withSchema<{ input: { input: number } }>()
-        .withData([{ input: { input: 12 } }])
+        .withSchema<{ input: { input: number } }>([{ input: { input: 12 } }])
         .expression({ $sigmoid: '$input' })
         .assertError('Invalid arguments passed to operator "$sigmoid"');
 
@@ -114,8 +111,7 @@ Test.new('Expressions').build(({ context }) => {
       number2: number;
       number3: number;
       string: string;
-    }>()
-    .withData([{ number1: 1, number2: 2, number3: 3, string: 'four!' }])
+    }>([{ number1: 1, number2: 2, number3: 3, string: 'four!' }])
     .build(({ test }) => {
       test('should accept arbitrarily many parameters')
         .expression({
@@ -140,8 +136,7 @@ Test.new('Expressions').build(({ context }) => {
       .assert<number>();
 
     test('should not accept paths to an empty object')
-      .withSchema<{ empty: EmptyObject }>()
-      .withData([{ empty: {} }])
+      .withSchema<{ empty: EmptyObject }>([{ empty: {} }])
       .expression({ $rand: '$empty' })
       .assertError('Invalid arguments passed to operator "$rand"');
 
@@ -158,8 +153,7 @@ Test.new('Expressions').build(({ context }) => {
       date2: Date;
       number1: number;
       number2: number;
-    }>()
-    .withData([
+    }>([
       {
         date1: new Date('1900-01-01'),
         date2: new Date('1970-01-01'),

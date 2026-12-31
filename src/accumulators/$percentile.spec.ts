@@ -1,8 +1,7 @@
 import { Test } from '../testing/test';
 
 Test.new('$percentile')
-  .withSchema<{ number: number }>()
-  .withData([
+  .withSchema<{ number: number }>([
     { number: 1 },
     { number: 2 },
     { number: 3 },

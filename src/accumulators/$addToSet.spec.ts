@@ -7,8 +7,7 @@ Test.new('$addToSet')
     mixed: number | string;
     optional?: string;
     nullable: number | null;
-  }>()
-  .withData([
+  }>([
     { n: 10, mixed: 'foo', nullable: 1 },
     { n: 20, mixed: 'foo', nullable: 1 },
     { n: 20, mixed: 120, nullable: null },

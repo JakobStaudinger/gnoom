@@ -2,7 +2,7 @@ import { ObjectId, Timestamp, UUID } from 'mongodb';
 import { Test } from '../testing/test';
 
 Test.new('Constant expressions')
-  .withData([{}])
+  .withSchema([{}])
   .build(({ test }) => {
     test('should work with numbers').expression(42).assert(42);
 

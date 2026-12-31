@@ -32,8 +32,7 @@ Test.new('Field path expressions')
         values: number[];
       }[];
     }[];
-  }>()
-  .withData([
+  }>([
     {
       arrayOfArrays: [{ nestedArray: [1, 2] }, { nestedArray: [2, 3] }],
       arrayOfObjects: [{ value: 1 }, { value: 2 }],

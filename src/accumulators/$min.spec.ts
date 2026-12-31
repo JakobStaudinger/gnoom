@@ -1,8 +1,7 @@
 import { Test } from '../testing/test';
 
 Test.new('$min')
-  .withSchema<{ number: number; string: string }>()
-  .withData([
+  .withSchema<{ number: number; string: string }>([
     { number: 1, string: 'hi' },
     { number: 30, string: 'hello' },
     { number: 10, string: 'apple' }

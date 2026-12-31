@@ -1,8 +1,7 @@
 import { Test } from '../testing/test';
 
 Test.new('$sum')
-  .withSchema<{ number: number }>()
-  .withData([
+  .withSchema<{ number: number }>([
     { number: 1 },
     { number: 20 },
     { number: 30 },

@@ -56,13 +56,15 @@ Test.new('Expressions').build(({ context }) => {
     }>([{ number: 12, array: [1, 2, 3], string: 'hello' }])
     .build(({ test }) => {
       test('should allow literals')
-        .expression({ $sigmoid: { input: 12 } })
-        .assert<number>();
+        .expression({ $filter: { input: [1, 2], cond: true } })
+        .assert<(1 | 2)[]>([1, 2]);
 
       test('should not allow expressions even if the type is correct')
-        .withSchema<{ input: { input: number } }>([{ input: { input: 12 } }])
-        .expression({ $sigmoid: '$input' })
-        .assertError('Invalid arguments passed to operator "$sigmoid"');
+        .withSchema<{ input: { input: number[]; cond: boolean } }>([
+          { input: { input: [1, 2], cond: true } }
+        ])
+        .expression({ $filter: '$input' })
+        .assertError('Invalid arguments passed to operator "$filter"');
 
       test('should allow expressions for sub-fields')
         .expression({ $filter: { input: '$array', cond: true } })
